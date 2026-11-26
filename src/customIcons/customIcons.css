@@ -46,3 +46,9 @@
   background-color: unset;
   /*background-color: var(--yellow-tournesol-950-100);*/
 }
+
+/* Print button of the share buttons (ShareButtons): icon only, as the DSFR share buttons (fr-btn--copy...) */
+.fr-btn--print::before {
+  -webkit-mask-image: url("printer.svg");
+  mask-image: url("printer.svg");
+}

@@ -179,6 +179,11 @@ function NoticeContent({
           <DesktopTitleBlock
             title={title}
             isAdvanced={false}
+            print={{
+              targetId: "noticeContainer",
+              documentTitle: `Notice - ${title}`,
+              trackingLabel: "Notice",
+            }}
             onGoToAdvanced={onGoToAdvanced}
           />
           <Suspense fallback={null}>
