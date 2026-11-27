@@ -151,7 +151,7 @@ async function ArticlePageContent({ slug }: { slug: string }) {
               }}
             >
               <Image
-                alt="Image décorative"
+                alt=""
                 fill
                 style={{ objectFit: "cover" }}
                 src={getArticleCoverPath(image)}
