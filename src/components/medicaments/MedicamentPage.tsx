@@ -15,10 +15,9 @@ import MedicamentContent from "@/components/medicaments/MedicamentContent";
 import ShareButtons from "@/components/generic/ShareButtons";
 import { getMedicamentPageData } from "@/db/utils/medicamentPage";
 import { getElements } from "@/db/utils/elements";
-import { getEvents } from "@/db/utils/safety";
+import { getFicheInfos } from "@/db/utils/ficheInfos";
 import { getArticlesFromFilters } from "@/db/utils/articles";
 import { getSpecialitePathologies } from "@/db/utils/indications";
-import { isSurveillanceRenforcee } from "@/utils/specialites";
 import JsonLd from "@/components/generic/JsonLd";
 import { getDrugStructuredData } from "@/utils/structuredData/drug";
 import { getMedicamentFaqStructuredData } from "@/utils/structuredData/faq";
@@ -85,11 +84,13 @@ export default async function MedicamentPage({
 
   // Structured data of the medicament (Drug), on the medicament page and its detailed version
   const currentAtc = atc2 ?? atc1;
-  const [elements, metadata, events, articles, notice, rcp] = specialite
+  const [elements, metadata, ficheInfos, articles, notice, rcp] = specialite
     ? await Promise.all([
         getElements(CIS),
         getSpecialiteMetadata(Number(CIS)),
-        getEvents(CIS),
+        // Reinforced surveillance: computed in the cache of getFicheInfos (it depends on the current date,
+        // not allowed during the prerendering of the page)
+        getFicheInfos(CIS),
         // Articles of the page (see fetchMedicamentData): by composition, ATC, pathologies and specialité
         getSpecialitePathologies(CIS).then((pathologies) =>
           getArticlesFromFilters({
@@ -106,7 +107,7 @@ export default async function MedicamentPage({
         // RCP: only on the detailed version (date of the RCP)
         isAdvanced ? getRCP(CIS) : undefined,
       ])
-    : [[], undefined, [], [], undefined, undefined];
+    : [[], undefined, undefined, [], undefined, undefined];
   const drugStructuredData =
     specialite && medicamentPath
       ? getDrugStructuredData(
@@ -137,7 +138,8 @@ export default async function MedicamentPage({
             isAvailableGenerically:
               hasGenericGroup(specialite) && !isAIP(specialite),
             authorizationStatus: specialite.statutAutorisation ?? undefined,
-            isSurveillanceRenforcee: isSurveillanceRenforcee(events),
+            isSurveillanceRenforcee:
+              ficheInfos?.isSurveillanceRenforcee ?? false,
             reimbursementRates: presentations.flatMap(
               (presentation) => presentation.reimbursementRate ?? [],
             ),
