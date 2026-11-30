@@ -10,7 +10,6 @@ export interface Database {
   search_synonyms: SearchSynonymsTable;
   rcp: RcpTable;
   notices: NoticeTable;
-  rating: RatingTable;
   pipeline_run: PipelineRunTable;
   resume_indications: ResumeIndicationsTable;
   resume_substances: ResumeSubstancesTable;
@@ -113,13 +112,6 @@ interface NoticeTable {
   title?: string;
   dateNotif?: string;
   content_html?: string | null;
-}
-interface RatingTable {
-  id?: number;
-  pageId: string;
-  rating?: number;
-  question1?: number;
-  question2?: number;
 }
 
 export type LetterType =
@@ -443,7 +435,6 @@ interface AnsmStockTable {
 export type SearchResult = Selectable<SearchIndexTable>;
 export type SearchSynonym = Selectable<SearchSynonymsTable>;
 export type RCPContent = Selectable<RcpContentTable>;
-export type Rating = Selectable<RatingTable>;
 export type ResumeIndication = Selectable<ResumeIndicationsTable>;
 export type ResumeSubstance = Selectable<ResumeSubstancesTable>;
 export type ResumeSpecGroupDB = Selectable<ResumeMedicamentsTable>;

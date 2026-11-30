@@ -1,7 +1,6 @@
 import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import PageListContent from "@/components/list/PageListContent";
 import { getLetters } from "@/db/utils/letters";
 import { getIndicationsResumeWithLetter } from "@/db/utils/indications";
@@ -64,7 +63,6 @@ async function CachedIndicationsList({ letter }: { letter: string }) {
         type={DataTypeEnum.INDICATION}
         currentLetter={letter}
       />
-      <RatingToaster pageId={`${PAGE_LABEL} ${letter}`} />
     </ContentContainer>
   );
 }

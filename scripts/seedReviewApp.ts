@@ -227,9 +227,6 @@ async function main() {
     console.log(
       "  triam_* / interactions_search / indications  (omitted from previews)",
     );
-    console.log(
-      "  rating / pipeline_run  (user feedback and operational history)",
-    );
   } finally {
     await Promise.all([staging.destroy(), review.destroy()]);
   }

@@ -4,7 +4,6 @@ import PageLoadingFallback from "@/components/generic/PageLoadingFallback";
 import { fr } from "@codegouvfr/react-dsfr";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { Metadata } from "next";
 import {
   getSubstanceDefinition,
@@ -152,7 +151,6 @@ async function CachedSubstancePage({ slug }: { slug: string }) {
         title={title}
         subtitle={subtitle}
       />
-      <RatingToaster pageId={title} />
     </ContentContainer>
   );
 }

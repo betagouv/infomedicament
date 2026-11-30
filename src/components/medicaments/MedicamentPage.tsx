@@ -2,7 +2,6 @@ import { fr } from "@codegouvfr/react-dsfr";
 import { displaySimpleComposants, formatSpecName } from "@/displayUtils";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { getAtcSlug } from "@/utils/atc";
 import { getSubstanceSlug } from "@/utils/substances";
 import { getSpecialiteName } from "@/db/utils/specialities";
@@ -104,7 +103,6 @@ export default async function MedicamentPage({
           />
         )}
       </ContentContainer>
-      <RatingToaster pageId={pageLabel} />
     </>
   );
 }

@@ -9,7 +9,6 @@ import { formatSpecName } from "@/displayUtils";
 import { getAtc2, getAtcCode } from "@/db/utils/atc";
 import { notFound } from "next/navigation";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { getSpecialiteGroupName } from "@/utils/specialites";
 import MedicamentGeneriqueContainer from "@/components/medicamentsGeneriques/MedicamentGeneriqueContainer";
 import { GenericGroup, getGenericGroup } from "@/db/utils/generics";
@@ -115,7 +114,6 @@ async function CachedGenericPage({ slug }: { slug: string }) {
         generiques={group.generiques}
         events={events}
       />
-      <RatingToaster pageId={pageLabel} />
     </>
   );
 }

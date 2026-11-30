@@ -9,7 +9,6 @@ import AlphabeticNav from "@/components/AlphabeticNav";
 import slugify from "slugify";
 import { Fragment } from "react";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { withStaticParamFallback } from "@/utils/staticParams";
 import { Metadata } from "next";
 
@@ -85,7 +84,6 @@ async function CachedGlossaryPage({ letter }: { letter: string }) {
           ))}
         </div>
       </div>
-      <RatingToaster pageId={`${PAGE_LABEL} ${letter}`} />
     </ContentContainer>
   );
 }

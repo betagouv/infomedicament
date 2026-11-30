@@ -8,7 +8,6 @@ import Image from "next/image";
 import { Metadata } from "next";
 import ContentContainer from "@/components/generic/ContentContainer";
 import ShareButtons from "@/components/generic/ShareButtons";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { Suspense } from "react";
 import PageLoadingFallback from "@/components/generic/PageLoadingFallback";
 import { withStaticParamFallback } from "@/utils/staticParams";
@@ -164,7 +163,6 @@ async function ArticlePageContent({ slug }: { slug: string }) {
           />
         </div>
       </div>
-      <RatingToaster pageId={`Article ${title}`} />
     </ContentContainer>
   );
 }
