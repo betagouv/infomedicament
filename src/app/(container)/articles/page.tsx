@@ -1,3 +1,4 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import { getArticles } from "@/db/utils/articles";
 import { fr } from "@codegouvfr/react-dsfr";
 import { Fragment } from "react";
@@ -33,6 +34,7 @@ export default async function Page() {
 
   return (
     <ContentContainer frContainer>
+      <StartDsfrOnHydration />
       {/* Structured data of the breadcrumb: from the URL of the page */}
       <BreadcrumbJsonLd path="/articles" name={PAGE_LABEL} />
       <Breadcrumb

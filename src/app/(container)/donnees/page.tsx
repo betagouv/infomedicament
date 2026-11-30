@@ -1,3 +1,4 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -247,6 +248,7 @@ const mappings: Mapping[] = [
 export default function Page() {
   return (
     <ContentContainer frContainer>
+      <StartDsfrOnHydration />
       {/* Structured data of the breadcrumb: from the URL of the page */}
       <BreadcrumbJsonLd path="/donnees" name={BREADCRUMB_LABEL} />
       <Breadcrumb

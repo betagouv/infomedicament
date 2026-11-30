@@ -1,3 +1,4 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import BreadcrumbJsonLd from "@/components/generic/BreadcrumbJsonLd";
 import ContentContainer from "@/components/generic/ContentContainer";
@@ -31,7 +32,12 @@ export default async function Page(props: {
   params: Promise<{ letter: string }>;
 }) {
   const { letter } = await props.params;
-  return <CachedMedicamentsList letter={letter} />;
+  return (
+    <>
+      <StartDsfrOnHydration />
+      <CachedMedicamentsList letter={letter} />
+    </>
+  );
 }
 
 async function CachedMedicamentsList({ letter }: { letter: string }) {

@@ -1,3 +1,4 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import BreadcrumbJsonLd from "@/components/generic/BreadcrumbJsonLd";
 import ContentContainer from "@/components/generic/ContentContainer";
@@ -30,7 +31,12 @@ export default async function Page(props: {
   params: Promise<{ letter: string }>;
 }) {
   const { letter } = await props.params;
-  return <CachedGenericsList letter={letter} />;
+  return (
+    <>
+      <StartDsfrOnHydration />
+      <CachedGenericsList letter={letter} />
+    </>
+  );
 }
 
 async function CachedGenericsList({ letter }: { letter: string }) {
