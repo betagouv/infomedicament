@@ -48,7 +48,10 @@ function NoticeBlock({
       {...props}
       className={[props.className, fr.cx("fr-mt-3w")].join(" ")}
     >
-      <ContentContainer id="noticeContainer">
+      <ContentContainer
+        id="noticeContainer"
+        data-print-subtitle={notice?.dateNotif || undefined}
+      >
         {notice ? (
           <DocumentHtml
             contentHtml={notice.contentHtml}

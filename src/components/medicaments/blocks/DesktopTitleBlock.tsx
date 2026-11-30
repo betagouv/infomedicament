@@ -6,11 +6,14 @@ import { fr } from "@codegouvfr/react-dsfr";
 import ShareButtons from "@/components/generic/ShareButtons";
 import SwitchNoticeAdvancedBlock from "./SwitchNoticeAdvancedBlock";
 import { SkeletonLine } from "@/components/generic/Skeleton";
+import type { PrintTarget } from "@/components/generic/print";
 
 interface DesktopTitleBlockProps extends HTMLAttributes<HTMLDivElement> {
   title?: string;
   loading?: boolean;
   isAdvanced: boolean;
+  /** When set, a print button is shown with the share buttons. */
+  print?: PrintTarget;
   onGoToAdvanced: (advanced: boolean) => void;
 }
 
@@ -18,6 +21,7 @@ function DesktopTitleBlock({
   title,
   loading = false,
   isAdvanced,
+  print,
   onGoToAdvanced,
   ...props
 }: DesktopTitleBlockProps) {
@@ -39,7 +43,12 @@ function DesktopTitleBlock({
           </>
         )}
       </h1>
-      <ShareButtons pageName={title} alignRight disabled={loading || !title} />
+      <ShareButtons
+        pageName={title}
+        alignRight
+        disabled={loading || !title}
+        print={print}
+      />
       <SwitchNoticeAdvancedBlock
         isAdvanced={isAdvanced}
         disabled={loading}
