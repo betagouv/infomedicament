@@ -214,11 +214,13 @@ export function AutocompleteSearchInput({
           }}
         >
           {autocompleteSections.map((section, sectionIndex) => (
-            <li key={section.type} role="presentation"
-                style={{
-                  paddingTop: "16px",
-                }}
-              >
+            <li
+              key={section.type}
+              role="presentation"
+              style={{
+                paddingTop: "16px",
+              }}
+            >
               <div
                 style={{
                   padding: "0px 16px 2px",
