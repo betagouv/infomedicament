@@ -155,6 +155,15 @@ function AdvancedContent({
         <DesktopTitleBlock
           title={title}
           isAdvanced={true}
+          print={
+            currentPart === DetailsNoticePartsEnum.RCP
+              ? {
+                  targetId: "rcpContainer",
+                  documentTitle: `RCP - ${title}`,
+                  trackingLabel: "RCP",
+                }
+              : undefined
+          }
           onGoToAdvanced={onGoToAdvanced}
         />
         <SwitchNoticeAdvancedBlock
