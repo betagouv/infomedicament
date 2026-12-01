@@ -533,6 +533,7 @@ interface AnsmPresentationTable {
   date_commercialisation: Date | null;
   date_arret_commercialisation: Date | null;
   statut: "ACTIVE" | "ABROGEE" | null;
+  retrocession: boolean | null;
 }
 
 export type AnsmPresentation = Selectable<AnsmPresentationTable>;
@@ -542,6 +543,7 @@ interface AnsmElementTable {
   numero_element: number;
   denomination: string | null;
   ordre: number | null;
+  reference_dosage: string | null;
 }
 
 export type AnsmElement = Selectable<AnsmElementTable>;

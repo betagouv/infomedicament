@@ -30,8 +30,20 @@ const names: AnsmSubstanceNom[] = [
 ];
 
 const elements: AnsmElement[] = [
-  { cis: "1", numero_element: 2, denomination: "second", ordre: 2 },
-  { cis: "1", numero_element: 1, denomination: "first", ordre: 1 },
+  {
+    cis: "1",
+    numero_element: 2,
+    denomination: "second",
+    ordre: 2,
+    reference_dosage: null,
+  },
+  {
+    cis: "1",
+    numero_element: 1,
+    denomination: "first",
+    ordre: 1,
+    reference_dosage: null,
+  },
 ];
 
 function component(overrides: Partial<AnsmComposant> = {}): AnsmComposant {
