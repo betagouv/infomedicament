@@ -43,6 +43,12 @@ function RcpBlock({ specialite, ...props }: RCPProps) {
             </Badge>
           )}
           <RcpNoticeHtmlContainer
+            id="rcpContainer"
+            data-print-subtitle={
+              formattedDateNotif
+                ? `RCP mis à jour le ${formattedDateNotif}`
+                : undefined
+            }
             dangerouslySetInnerHTML={{ __html: currentRcp.contentHtml }}
           />
         </>
