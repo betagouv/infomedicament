@@ -1,5 +1,6 @@
 import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
+import BreadcrumbJsonLd from "@/components/generic/BreadcrumbJsonLd";
 import { fr } from "@codegouvfr/react-dsfr";
 import ContentContainer from "@/components/generic/ContentContainer";
 import Statistics from "@/components/statistics/Statistics";
@@ -22,6 +23,8 @@ export default async function Page() {
   return (
     <ContentContainer frContainer>
       <StartDsfrOnHydration />{" "}
+      {/* Structured data of the breadcrumb: from the URL of the page */}
+      <BreadcrumbJsonLd path="/statistiques" name={PAGE_LABEL} />
       <Breadcrumb
         segments={[{ label: "Accueil", linkProps: { href: "/" } }]}
         currentPageLabel="Statistiques"
