@@ -56,11 +56,11 @@ it.each([
         />
       </>,
     );
+    expect(screen.getByText(title, { selector: ".fr-sr-only" })).toBeDefined();
+    expect(screen.getByRole("tooltip").textContent).toBe(title);
     expect(
-      screen
-        .getAllByText(title)
-        .filter((element) => !element.closest('[aria-hidden="true"]')),
-    ).toHaveLength(2);
+      screen.getByText(title, { selector: ".fr-alert__title" }),
+    ).toBeDefined();
     expect(
       (container.querySelector(".fr-icon-close-circle-line") as HTMLElement)
         .style.color,
@@ -120,11 +120,11 @@ it.each([
         />
       </>,
     );
+    expect(screen.getByText(title, { selector: ".fr-sr-only" })).toBeDefined();
+    expect(screen.getByRole("tooltip").textContent).toBe(title);
     expect(
-      screen
-        .getAllByText(title)
-        .filter((element) => !element.closest('[aria-hidden="true"]')),
-    ).toHaveLength(2);
+      screen.getByText(title, { selector: ".fr-alert__title" }),
+    ).toBeDefined();
     expect(
       Boolean(
         screen.queryByText(/qui pourra vous orienter vers un autre traitement/),

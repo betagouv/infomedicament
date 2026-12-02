@@ -257,9 +257,7 @@ export default function AdvancedSearchPanel({
             {textCriteria.map(({ key, label }) => (
               <TextCriterion
                 key={key}
-                id={
-                  isAdvancedMode && key === "specialty" ? "search" : undefined
-                }
+                id={key === "specialty" ? "search" : undefined}
                 label={label}
                 value={draft[key]}
                 mode={draft[`${key}Match`]}
