@@ -46,3 +46,15 @@ it("submits only the criteria, without a submission marker", () => {
   fireEvent.click(screen.getByRole("button", { name: "Rechercher" }));
   expect(onSearch.mock.calls).toEqual([[criteria]]);
 });
+
+it("exposes the specialty field as the keyboard search target", () => {
+  render(
+    <AdvancedSearchPanel
+      initialCriteria={initialAdvancedCriteria}
+      onSearch={vi.fn()}
+    />,
+  );
+  const input = screen.getByRole("textbox", { name: "Nom de la spécialité" });
+  expect(input.id).toBe("search");
+  expect(screen.getByLabelText("Nom de la spécialité")).toBe(input);
+});

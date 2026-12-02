@@ -56,7 +56,11 @@ it.each([
         />
       </>,
     );
-    expect(screen.getAllByText(title)).toHaveLength(2);
+    expect(screen.getByText(title, { selector: ".fr-sr-only" })).toBeDefined();
+    expect(screen.getByRole("tooltip").textContent).toBe(title);
+    expect(
+      screen.getByText(title, { selector: ".fr-alert__title" }),
+    ).toBeDefined();
     expect(
       (container.querySelector(".fr-icon-close-circle-line") as HTMLElement)
         .style.color,
@@ -116,7 +120,11 @@ it.each([
         />
       </>,
     );
-    expect(screen.getAllByText(title)).toHaveLength(2);
+    expect(screen.getByText(title, { selector: ".fr-sr-only" })).toBeDefined();
+    expect(screen.getByRole("tooltip").textContent).toBe(title);
+    expect(
+      screen.getByText(title, { selector: ".fr-alert__title" }),
+    ).toBeDefined();
     expect(
       Boolean(
         screen.queryByText(/qui pourra vous orienter vers un autre traitement/),

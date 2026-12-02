@@ -4,6 +4,7 @@ import { Notice } from "@codegouvfr/react-dsfr/Notice";
 import { headerFooterDisplayItem } from "@codegouvfr/react-dsfr/Display";
 import GlossaryContextProvider from "@/components/glossary/GlossaryContextProvider";
 import GreetingModal from "@/components/GreetingModal";
+import KeyboardSkipLinks from "@/components/KeyboardSkipLinks";
 import InfoMedicamentHeader from "@/components/InfoMedicamentHeader";
 import { getNoticeRcpLastUpdated } from "@/db/utils/specialities";
 export default function ContainerLayout({
@@ -13,6 +14,7 @@ export default function ContainerLayout({
 }>) {
   return (
     <GlossaryContextProvider>
+      <KeyboardSkipLinks />
       <Notice
         title={
           <>
@@ -27,7 +29,9 @@ export default function ContainerLayout({
         }
       />
       <InfoMedicamentHeader />
-      <main>{children}</main>
+      <main id="main-content" tabIndex={-1}>
+        {children}
+      </main>
       <Footer
         brandTop={
           <>
