@@ -214,13 +214,18 @@ export function AutocompleteSearchInput({
           }}
         >
           {autocompleteSections.map((section, sectionIndex) => (
-            <li key={section.type} role="presentation">
+            <li
+              key={section.type}
+              role="presentation"
+              style={{
+                paddingTop: "16px",
+              }}
+            >
               <div
                 style={{
-                  padding: "8px 16px 4px",
+                  padding: "0px 16px 2px",
                   fontSize: "0.75rem",
                   fontWeight: 700,
-                  color: "var(--text-mention-grey, #666)",
                   textTransform: "uppercase",
                 }}
               >
@@ -243,7 +248,7 @@ export function AutocompleteSearchInput({
                         selectOption(option);
                       }}
                       style={{
-                        padding: "8px 16px",
+                        padding: "0px 16px 8px",
                         cursor: "pointer",
                         backgroundColor:
                           index === activeIndex
