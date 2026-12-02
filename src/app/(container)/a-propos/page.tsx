@@ -6,7 +6,6 @@ import ContentContainer from "@/components/generic/ContentContainer";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import ShareButtons from "@/components/generic/ShareButtons";
 import Image from "next/image";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { Metadata } from "next";
 
 const PAGE_LABEL: string = "À propos";
@@ -198,7 +197,6 @@ export default async function Page() {
             </div>
           </div>
         </div>
-        <RatingToaster pageId={PAGE_LABEL} />
       </ContentContainer>
     </>
   );

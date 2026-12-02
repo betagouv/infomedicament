@@ -5,7 +5,6 @@ import { getCachedAdvancedSearchPage } from "@/db/utils/advancedSearch";
 import SearchPage, {
   SearchResultsContent,
 } from "@/components/search/SearchPage";
-import RatingToaster from "@/components/rating/RatingToaster";
 import AutocompleteSearch from "@/components/search/autocomplete/AutocompleteSearch";
 import SearchResultsLoading from "@/components/search/SearchResultsLoading";
 import {
@@ -135,7 +134,6 @@ async function Results({
           criteria={advancedCriteria}
           options={resultOptions}
         />
-        <RatingToaster pageId="Recherche avancée" />
       </>
     );
   }
@@ -156,7 +154,6 @@ async function Results({
         searchResults={hasSearchRequest ? results : undefined}
         synonymTerms={synonymTerms}
       />
-      <RatingToaster pageId={`Recherche ${search ? search : ""}`} />
     </>
   );
 }

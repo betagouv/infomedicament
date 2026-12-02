@@ -28,7 +28,6 @@ vi.mock("@/components/search/SearchPage", () => ({
   default: vi.fn(() => null),
   SearchResultsContent: vi.fn(() => null),
 }));
-vi.mock("@/components/rating/RatingToaster", () => ({ default: () => null }));
 
 beforeEach(() => vi.clearAllMocks());
 

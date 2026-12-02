@@ -12,7 +12,6 @@ import { ATC, ATC1, ATCSubstances } from "@/types/ATCTypes";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import { notFound } from "next/navigation";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import ATC1DefinitionContent from "@/components/definition/ATC1DefinitionContent";
 import ATC2DefinitionContent from "@/components/definition/ATC2DefinitionContent";
 import { Metadata } from "next";
@@ -143,7 +142,6 @@ async function CachedATCPage({ slug }: { slug: string }) {
       ) : (
         <ATC1DefinitionContent atc={atc1} {...await fetchATC1Data(atc1)} />
       )}
-      <RatingToaster pageId={currentAtc.label} />
     </ContentContainer>
   );
 }

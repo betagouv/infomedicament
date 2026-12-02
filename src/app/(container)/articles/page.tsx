@@ -4,7 +4,6 @@ import { fr } from "@codegouvfr/react-dsfr";
 import { Fragment } from "react";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import ArticlesSimpleList from "@/components/articles/ArticlesSimpleList";
 import { Metadata } from "next";
 
@@ -58,7 +57,6 @@ export default async function Page() {
           ))}
         </div>
       </div>
-      <RatingToaster pageId={PAGE_LABEL} />
     </ContentContainer>
   );
 }

@@ -4,7 +4,6 @@ import { fr } from "@codegouvfr/react-dsfr";
 import ContentContainer from "@/components/generic/ContentContainer";
 import Statistics from "@/components/statistics/Statistics";
 import ShareButtons from "@/components/generic/ShareButtons";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { Metadata } from "next";
 
 const PAGE_LABEL: string = "Nos statistiques";
@@ -32,7 +31,6 @@ export default async function Page() {
       <ContentContainer frContainer>
         <Statistics />
       </ContentContainer>
-      <RatingToaster pageId={PAGE_LABEL} />
     </ContentContainer>
   );
 }

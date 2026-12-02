@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { fr } from "@codegouvfr/react-dsfr";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { getIndications } from "@/db/utils/indications";
 import { getResumeSpecsGroupsWithIndication } from "@/db/utils/specialities";
 import IndicationDefinitionContent from "@/components/definition/IndicationDefinitionContent";
@@ -105,7 +104,6 @@ async function CachedIndicationPage({ slug }: { slug: string }) {
         articles={articles}
         dataList={dataList}
       />
-      <RatingToaster pageId={indication.nom} />
     </ContentContainer>
   );
 }

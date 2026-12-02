@@ -140,10 +140,6 @@ export function proxy(req: NextRequest) {
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown-ip";
 
-  if (url.pathname === "/rating") {
-    return applyRateLimit(req, id, `${ip}:rating`, 4);
-  }
-
   const rateLimit = rateLimitConfig();
   if (!rateLimit.enabled) {
     const response = nextResponse(req, id);
