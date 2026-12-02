@@ -8,8 +8,14 @@ import SearchFilterLabel from "./SearchFilterLabel";
 import { SearchFilter } from "@/types/SearchTypes";
 
 const FilterListContainer = styled.div`
+  .search-filter-cb-container > .fr-checkbox-group {
+    margin-bottom: 1rem;
+  }
+  .search-filter-cb-container > .fr-checkbox-group.search-filter-cb-child {
+    padding-left: 0.75rem;
+  }
   .search-filter-cb-container:last-child {
-    .fr-fieldset.search-filter-cb-child:last-child {
+    .search-filter-cb-child:last-child {
       margin-bottom: 0px;
     }
     margin-bottom: 1rem;

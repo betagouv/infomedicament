@@ -12,7 +12,7 @@ import SearchSortBlock from "./SearchSortBlock";
 const FiltersContainer = styled.div`
   display: flex;
   flex-direction: column;
-  .fr-fieldset__content .fr-checkbox-group label {
+  .fr-checkbox-group label {
     font-size: 0.875rem !important;
     padding-bottom: 0px;
   }
