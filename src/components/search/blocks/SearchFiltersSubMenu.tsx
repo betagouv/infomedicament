@@ -35,6 +35,9 @@ const SubMenuContainer = styled.div<{
   .fr-accordion .fr-fieldset {
     margin: 0 0rem 1rem;
   }
+  .fr-accordion .search-filter-cb-container > .fr-checkbox-group {
+    margin: 0 0.75rem 1rem;
+  }
   .fr-accordion__btn:after {
     width: 20px;
     height: 20px;
