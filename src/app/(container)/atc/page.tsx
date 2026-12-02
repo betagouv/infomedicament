@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
 import BreadcrumbJsonLd from "@/components/generic/BreadcrumbJsonLd";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import { getAtc, getAtc1DefinitionData } from "@/db/utils/atc";
 import { AdvancedATCClass, DataTypeEnum } from "@/types/DataTypes";
 import PageListContent from "@/components/list/PageListContent";
@@ -54,7 +53,6 @@ export default async function Page() {
         type={DataTypeEnum.ATCCLASS}
         withoutPagination
       />
-      <RatingToaster pageId={PAGE_LABEL} />
     </ContentContainer>
   );
 }
