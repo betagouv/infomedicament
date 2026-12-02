@@ -1,6 +1,6 @@
 "use client";
 
-import { HTMLAttributes, useEffect, useMemo, useState } from "react";
+import { HTMLAttributes, useCallback, useMemo, useState } from "react";
 import { fr } from "@codegouvfr/react-dsfr";
 import styled from "styled-components";
 import { SearchFilter, SearchResultItem, SortType } from "@/types/SearchTypes";
@@ -8,6 +8,7 @@ import SearchResultsPagination from "./blocks/SearchResultsPagination";
 import SearchFiltersContainer from "./blocks/SearchFiltersContainer";
 import SearchSortBlock from "./blocks/SearchSortBlock";
 import SearchFiltersSubMenu from "./blocks/SearchFiltersSubMenu";
+import { cleanSubstanceName } from "@/utils/substances";
 
 const SearchResultsListContainer = styled.div`
   & .display-inline {
@@ -43,36 +44,77 @@ interface SearchResultsListProps extends HTMLAttributes<HTMLDivElement> {
   search?: string;
 }
 
+// Counts and labels come from results; only selected identities are stored.
+function useSelectedFilters(
+  available: SearchFilter[],
+  source: SearchResultItem[],
+) {
+  const [selection, setSelection] = useState<{
+    source: SearchResultItem[];
+    ids: Set<string>;
+  }>(() => ({ source, ids: new Set() }));
+  const filters = useMemo(() => {
+    function apply(items: SearchFilter[], parent = ""): SearchFilter[] {
+      return items.map((item) => {
+        const identity = JSON.stringify([parent, item.id, item.name]);
+        return {
+          ...item,
+          selected: selection.source === source && selection.ids.has(identity),
+          ...(item.children
+            ? { children: apply(item.children, identity) }
+            : {}),
+        };
+      });
+    }
+    return apply(available);
+  }, [available, source, selection]);
+  const update = useCallback(
+    (items: SearchFilter[]) => {
+      const ids = new Set<string>();
+      function collect(items: SearchFilter[], parent = "") {
+        items.forEach((item) => {
+          const identity = JSON.stringify([parent, item.id, item.name]);
+          if (item.selected) ids.add(identity);
+          if (item.children) collect(item.children, identity);
+        });
+      }
+      collect(items);
+      setSelection({ source, ids });
+    },
+    [source],
+  );
+  return [filters, update] as const;
+}
+
 function SearchResultsList({
   advanced = false,
   resultsList,
   search,
 }: SearchResultsListProps) {
-  const [allSubsFilters, setAllSubsFilters] = useState<SearchFilter[]>([]);
-  const [allAtcFilters, setAllAtcFilters] = useState<SearchFilter[]>([]);
-  const [allIndicationsFilters, setAllIndicationsFilters] = useState<
-    SearchFilter[]
-  >([]);
-
   const [sortType, setSortType] = useState<SortType>(
     advanced ? "alphabetic" : "score",
   );
   const [isSortAsc, setIsSortAsc] = useState<boolean>(true);
 
-  //Loading
-  useEffect(() => {
+  const availableFilters = useMemo(() => {
     const newSubsFilters: SearchFilter[] = [];
     const newATCFilters: SearchFilter[] = [];
     const newIndicationsFilters: SearchFilter[] = [];
     resultsList.forEach((result) => {
       if (result.composants) {
         const indexSubs = newSubsFilters.findIndex(
-          (filter: SearchFilter) => result.composants.trim() === filter.id,
+          (filter: SearchFilter) => result.subsIds.join() === filter.id,
         );
         if (indexSubs === -1) {
           newSubsFilters.push({
-            id: result.composants.trim(),
-            name: result.composants.trim(),
+            id: result.subsIds.join(),
+            name: result.subsTitle ? result.subsTitle : result.composants,
+            // Composants only if different from the title of the substances page
+            secondaryName:
+              result.subsTitle &&
+              result.subsTitle.trim() !== cleanSubstanceName(result.composants)
+                ? result.composants
+                : undefined,
             count: 1,
             selected: false,
           });
@@ -149,15 +191,24 @@ function SearchResultsList({
         });
       }
     });
-    setAllSubsFilters(newSubsFilters);
-    setAllAtcFilters(newATCFilters);
-    setAllIndicationsFilters(newIndicationsFilters);
-  }, [
+    return {
+      substances: newSubsFilters,
+      atcs: newATCFilters,
+      indications: newIndicationsFilters,
+    };
+  }, [resultsList]);
+  const [allSubsFilters, setAllSubsFilters] = useSelectedFilters(
+    availableFilters.substances,
     resultsList,
-    setAllSubsFilters,
-    setAllAtcFilters,
-    setAllIndicationsFilters,
-  ]);
+  );
+  const [allAtcFilters, setAllAtcFilters] = useSelectedFilters(
+    availableFilters.atcs,
+    resultsList,
+  );
+  const [allIndicationsFilters, setAllIndicationsFilters] = useSelectedFilters(
+    availableFilters.indications,
+    resultsList,
+  );
 
   //Update the results list after filters updates
   const filteredResultsList = useMemo(() => {
@@ -169,9 +220,9 @@ function SearchResultsList({
     const newResultsList = resultsList
       .filter((result) => {
         if (subsFilters.length > 0) {
-          //Filter on composants only if there is composants
+          //Filter on the substance set only if there is one
           const findComposant = subsFilters.find(
-            (filter: SearchFilter) => filter.id === result.composants.trim(),
+            (filter: SearchFilter) => filter.id === result.subsIds.join(),
           );
           if (!findComposant) return false;
         }
@@ -264,6 +315,8 @@ function SearchResultsList({
         style={{ width: "100%" }}
       >
         <SearchFiltersSubMenu
+          sortType={sortType}
+          isSortAsc={isSortAsc}
           advanced={advanced}
           allSubsFilters={allSubsFilters}
           allAtcFilters={allAtcFilters}
@@ -282,6 +335,8 @@ function SearchResultsList({
         ].join(" ")}
       >
         <SearchFiltersContainer
+          sortType={sortType}
+          isSortAsc={isSortAsc}
           advanced={advanced}
           allSubsFilters={allSubsFilters}
           allAtcFilters={allAtcFilters}
@@ -295,6 +350,8 @@ function SearchResultsList({
       </FiltersColumn>
       <ResultsContainer className={[fr.cx("fr-col-12")].join(" ")}>
         <SearchSortBlock
+          sortType={sortType}
+          isSortAsc={isSortAsc}
           advanced={advanced}
           onUpdateSortType={setSortType}
           onUpdateIsSortAsc={setIsSortAsc}

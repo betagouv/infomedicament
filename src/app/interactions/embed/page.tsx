@@ -1,10 +1,19 @@
-import InteractionsPage from "@/components/interactions/InteractionsBlock";
-import { DsfrProvider } from "@codegouvfr/react-dsfr/next-appdir/DsfrProvider";
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
+import { Suspense } from "react";
+import InteractionsWithSelection, {
+  interactionsMetadata,
+  type InteractionsPageProps,
+} from "@/components/interactions/InteractionsWithSelection";
 
-export default function Page() {
+export const generateMetadata = interactionsMetadata;
+
+export default function Page({ searchParams }: InteractionsPageProps) {
   return (
-    <DsfrProvider lang="fr">
-      <InteractionsPage />
-    </DsfrProvider>
+    <>
+      <StartDsfrOnHydration />
+      <Suspense fallback={<p role="status">Chargement des interactions…</p>}>
+        <InteractionsWithSelection searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }

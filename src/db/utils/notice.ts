@@ -1,10 +1,9 @@
 "use server";
 
-
-import db from '@/db';
-import { NoticeData } from '@/types/SpecialiteTypes';
-import { NoticeDB } from '../types';
-import { formatNoticeDateNotif } from '@/utils/notices';
+import db from "@/db";
+import { NoticeData } from "@/types/SpecialiteTypes";
+import { NoticeDB } from "../types";
+import { formatNoticeDateNotif } from "@/utils/notices";
 
 export async function getNotice(CIS: string): Promise<NoticeData | undefined> {
   "use cache: remote";
@@ -15,15 +14,16 @@ export async function getNotice(CIS: string): Promise<NoticeData | undefined> {
     .where("codeCIS", "=", parseInt(CIS))
     .executeTakeFirst();
 
-  if(!noticeRaw) return undefined;
+  if (!noticeRaw) return undefined;
 
   return {
     codeCIS: noticeRaw.codeCIS,
     title: noticeRaw.title,
     dateNotif: formatNoticeDateNotif(noticeRaw.dateNotif),
+    isoDateNotif: noticeRaw.dateNotif ?? undefined,
     contentHtml: noticeRaw.content_html ?? "",
   };
-};
+}
 
 export async function getNoticesByCIS(
   CISList: number[],
@@ -35,4 +35,4 @@ export async function getNoticesByCIS(
     .select(["codeCIS", "content_html"])
     .where("codeCIS", "in", CISList)
     .execute();
-};
+}

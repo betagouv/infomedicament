@@ -57,7 +57,10 @@ import HospitalTag from "@/components/tags/HospitalTag";
 import ReimbursableTag from "@/components/tags/ReimbursableTag";
 import StockTag from "@/components/tags/StockTag";
 import { AnsmStock } from "@/types/StockTypes";
-import { infosGeneralesMenuMarr, infosGeneralesMenuStock } from "./DetailedSubMenu";
+import {
+  infosGeneralesMenuMarr,
+  infosGeneralesMenuStock,
+} from "./DetailedSubMenu";
 
 const SummaryLineContainer = styled.div<{ $hideBorder?: boolean }>`
   display: flex;
@@ -155,42 +158,46 @@ function PresentationDetailsList({
         <li key={`${pres.cip13}-${index}`} className={fr.cx("fr-mb-1w")}>
           <div className={fr.cx("fr-mb-0")}>
             <span
+              aria-hidden="true"
               className={["fr-icon--custom-box", fr.cx("fr-mr-1w")].join(" ")}
             />
             <span className={fr.cx("fr-mr-2w")}>
               <b>{getPresentationName(pres)}</b>
             </span>
-            <span>{getPresentationFullPriceText(pres)}</span>
+            {pres.commercialStatus === "commercialised" && (
+              <span>{getPresentationFullPriceText(pres)}</span>
+            )}
           </div>
-          {(pres.priceExcludingDispensingFee || pres.dispensingFee) && (
-            <div className={fr.cx("fr-mb-0")}>
-              {pres.priceExcludingDispensingFee && (
-                <span className={fr.cx("fr-mr-2w")}>
-                  Prix hors honoraire de dispensation :{" "}
-                  {Intl.NumberFormat("fr-FR", {
-                    style: "currency",
-                    currency: "EUR",
-                  }).format(pres.priceExcludingDispensingFee)}{" "}
-                </span>
-              )}
-              {pres.dispensingFee && (
-                <span>
-                  <WithDefinition
-                    definition={
-                      definitions &&
-                      getDefinition(definitions, "Honoraire de dispensation")
-                    }
-                    word="Honoraire de dispensation"
-                  />
-                  {" : "}
-                  {Intl.NumberFormat("fr-FR", {
-                    style: "currency",
-                    currency: "EUR",
-                  }).format(pres.dispensingFee)}{" "}
-                </span>
-              )}
-            </div>
-          )}
+          {pres.commercialStatus === "commercialised" &&
+            (pres.priceExcludingDispensingFee || pres.dispensingFee) && (
+              <div className={fr.cx("fr-mb-0")}>
+                {pres.priceExcludingDispensingFee && (
+                  <span className={fr.cx("fr-mr-2w")}>
+                    Prix hors honoraire de dispensation :{" "}
+                    {Intl.NumberFormat("fr-FR", {
+                      style: "currency",
+                      currency: "EUR",
+                    }).format(pres.priceExcludingDispensingFee)}{" "}
+                  </span>
+                )}
+                {pres.dispensingFee && (
+                  <span>
+                    <WithDefinition
+                      definition={
+                        definitions &&
+                        getDefinition(definitions, "Honoraire de dispensation")
+                      }
+                      word="Honoraire de dispensation"
+                    />
+                    {" : "}
+                    {Intl.NumberFormat("fr-FR", {
+                      style: "currency",
+                      currency: "EUR",
+                    }).format(pres.dispensingFee)}{" "}
+                  </span>
+                )}
+              </div>
+            )}
           {(pres.cip13 ||
             (pres.commercialStatus === "commercialised" &&
               pres.commercialisationDate)) && (
@@ -223,7 +230,7 @@ function PresentationDetailsList({
               <Badge severity="warning">
                 {getPresentationNonCommercializedStatusLabel(pres)}
                 {pres.commercialisationEndDate &&
-                  ` : ${dateShortFormat(pres.commercialisationEndDate)}`}
+                  ` le ${dateShortFormat(pres.commercialisationEndDate)}`}
               </Badge>
             </div>
           )}
@@ -643,7 +650,10 @@ function GeneralInformations({
                 />
               )}
               {oldPresentations.length > 0 && (
-                <Accordion label="Voir les présentations non commercialisées" titleAs="h3">
+                <Accordion
+                  label="Voir les présentations non commercialisées"
+                  titleAs="h3"
+                >
                   <PresentationDetailsList
                     presentations={oldPresentations}
                     definitions={definitions}

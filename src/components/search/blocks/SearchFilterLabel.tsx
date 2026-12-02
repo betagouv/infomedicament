@@ -1,5 +1,5 @@
 "use client";
- 
+
 import { HTMLAttributes } from "react";
 import styled from "styled-components";
 
@@ -11,19 +11,23 @@ const LabelContainer = styled.div`
 
 interface SearchFilterLabelProps extends HTMLAttributes<HTMLDivElement> {
   name: string;
+  secondaryName?: string;
   count?: number;
 }
- 
+
 function SearchFilterLabel({
   name,
-  count
+  secondaryName,
+  count,
 }: SearchFilterLabelProps) {
-
   return (
-  <LabelContainer>
-    <span>{name}</span>
-    {count && (<span>({count})</span>)}
-  </LabelContainer>
-  )
-};
+    <LabelContainer>
+      <span>
+        {name}
+        {secondaryName && <em> ({secondaryName})</em>}
+      </span>
+      {count && <span>({count})</span>}
+    </LabelContainer>
+  );
+}
 export default SearchFilterLabel;

@@ -1,3 +1,4 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import { Metadata } from "next";
 import ContentContainer from "@/components/generic/ContentContainer";
 import { fr } from "@codegouvfr/react-dsfr";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <ContentContainer frContainer>
+      <StartDsfrOnHydration />
       <div className={fr.cx("fr-grid-row")}>
         <div className={fr.cx("fr-col-md-8")}>
           <h1>{PAGE_LABEL}</h1>
@@ -24,7 +26,8 @@ export default function Page() {
           </p>
           <p>
             Cette déclaration d’accessibilité s’applique à{" "}
-            <strong>Info Médicament</strong> (https://infomedicament.beta.gouv.fr/).
+            <strong>Info Médicament</strong>{" "}
+            (https://infomedicament.beta.gouv.fr/).
           </p>
 
           <h2>État de conformité</h2>
@@ -51,7 +54,10 @@ export default function Page() {
                 infomedicament-team@beta.gouv.fr
               </a>
             </li>
-            <li>Adresse&nbsp;: Agence Nationale de Sécurité du Médicament et des produits de santé (ANSM), 143 Bd Anatole France, 93200 Saint-Denis</li>
+            <li>
+              Adresse&nbsp;: Agence Nationale de Sécurité du Médicament et des
+              produits de santé (ANSM), 143 Bd Anatole France, 93200 Saint-Denis
+            </li>
           </ul>
           <p>Nous essayons de répondre dans les 5 jours ouvrés.</p>
 

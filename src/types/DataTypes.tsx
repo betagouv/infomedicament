@@ -5,10 +5,14 @@ export enum DataTypeEnum {
   SUBSTANCE = "Substance active",
   ATCCLASS = "Classe et sous-classe",
   INDICATION = "Indication",
-};
+}
 
-export type AdvancedATC1 = ATC1 & {nbSubstances: number};
-export type AdvancedATC = ATC & {nbSubstances: number};
+// nbSubclasses: number of subclasses with substances, displayed instead of nbSubstances if defined (list of the classes)
+export type AdvancedATC1 = ATC1 & {
+  nbSubstances: number;
+  nbSubclasses?: number;
+};
+export type AdvancedATC = ATC & { nbSubstances: number };
 
 export type AdvancedATCClass = {
   class: AdvancedATC1;

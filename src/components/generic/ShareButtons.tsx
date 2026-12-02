@@ -2,9 +2,9 @@
 
 import { trackEvent } from "@/services/tracking";
 import { fr } from "@codegouvfr/react-dsfr";
-import Link from "next/link";
-import { HTMLAttributes, useEffect, useState } from "react";
+import { HTMLAttributes, useState } from "react";
 import styled, { css } from "styled-components";
+import { printElement, PrintTarget } from "./print";
 
 const ShareContainer = styled.div<{ $alignRight?: boolean }>`
   .fr-share {
@@ -37,20 +37,19 @@ interface ShareButtonsProps extends HTMLAttributes<HTMLDivElement> {
   pageName?: string;
   disabled?: boolean;
   alignRight?: boolean;
+  /** When set, a print button (only the target content) is shown after the share buttons. */
+  print?: PrintTarget;
 }
 
 function ShareButtons({
   pageName,
   disabled = false,
   alignRight,
+  print,
   ...props
 }: ShareButtonsProps) {
-  const [currentHref, setCurrentHref] = useState<string>("");
   const [isCopied, setIsCopied] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") setCurrentHref(window.location.href);
-  }, [setCurrentHref]);
+  const [isPrinting, setIsPrinting] = useState<boolean>(false);
 
   return (
     <ShareContainer {...props} $alignRight={alignRight}>
@@ -63,19 +62,26 @@ function ShareButtons({
                 type="button"
                 disabled
                 className={fr.cx("fr-btn--mail", "fr-btn")}
+                aria-label="Partager par email"
+                title="Partager par email"
               >
                 Partager par email
               </button>
             ) : (
-              <Link
-                href={`mailto:?subject=${pageName} - Info Médicament&body=Voici un lien vers la page ${pageName} sur le site Info Médicament : ${currentHref}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 className={fr.cx("fr-btn--mail", "fr-btn")}
-                onClick={() => trackEvent("Partage", "Email")}
+                onClick={() => {
+                  const subject = `${pageName} - Info Médicament`;
+                  const body = `Voici un lien vers la page ${pageName} sur le site Info Médicament : ${window.location.href}`;
+                  trackEvent("Partage", "Email");
+                  window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                }}
+                aria-label="Partager par email"
+                title="Partager par email"
               >
                 Partager par email
-              </Link>
+              </button>
             )}
           </li>
           <li>
@@ -84,14 +90,18 @@ function ShareButtons({
                 type="button"
                 disabled={disabled || !pageName}
                 onClick={() => {
-                  navigator.clipboard.writeText(currentHref).then(function () {
-                    setIsCopied(true);
-                  });
+                  navigator.clipboard
+                    .writeText(window.location.href)
+                    .then(function () {
+                      setIsCopied(true);
+                    });
                   trackEvent("Partage", "Copie");
                 }}
+                aria-label="Copier le lien"
+                title="Copier le lien"
                 className={fr.cx("fr-btn--copy", "fr-btn")}
               >
-                Copier dans le presse-papier
+                Copier le lien
               </button>
             ) : (
               <CopiedText
@@ -101,6 +111,24 @@ function ShareButtons({
               </CopiedText>
             )}
           </li>
+          {print && (
+            <li>
+              {/* Same style as the share buttons: icon only (printer icon, see customIcons.css) */}
+              <button
+                type="button"
+                disabled={disabled || isPrinting}
+                onClick={() => {
+                  if (printElement(print, () => setIsPrinting(false)))
+                    setIsPrinting(true);
+                }}
+                aria-label="Imprimer"
+                title="Imprimer"
+                className={`${fr.cx("fr-btn")} fr-btn--print`}
+              >
+                Imprimer
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     </ShareContainer>

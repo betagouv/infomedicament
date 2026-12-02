@@ -16,6 +16,7 @@ function result(index: number): SearchResultItem {
     groupName: `TEST ${index}`,
     composants: "substance",
     subsIds: [],
+    subsTitle: null,
     indicationsIds: [],
     indicationsIdsNames: [],
     atc1Code: undefined,
@@ -41,7 +42,8 @@ describe("search result rendering", () => {
     container.innerHTML = html;
     expect(container.querySelector("h1")?.textContent).toContain("1 résultat");
     expect(
-      container.querySelector('a[href="/medicaments/test-1-comprime-1"]')?.textContent,
+      container.querySelector('a[href="/medicaments/test-1-comprime-1"]')
+        ?.textContent,
     ).toContain("Test 1, comprimé");
   });
 
@@ -58,7 +60,7 @@ describe("search result rendering", () => {
     expect(
       screen.getByRole("link", { name: /^Test 1\s*, comprimé$/ }),
     ).not.toBeNull();
-    fireEvent.click(screen.getByTitle("Page 2"));
+    fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
     expect(
       screen.getByRole("link", { name: /^Test 51\s*, comprimé$/ }),
     ).not.toBeNull();
@@ -90,9 +92,9 @@ it("sorts advanced results by full name and reverses them", () => {
 
 it("preserves the selected substance and matching medicines when changing sort", () => {
   const results = [
-    { ...result(2), composants: "included", score: 10 },
-    { ...result(1), composants: "included", score: 1 },
-    { ...result(3), composants: "excluded", score: 20 },
+    { ...result(2), composants: "included", subsIds: ["1"], score: 10 },
+    { ...result(1), composants: "included", subsIds: ["1"], score: 1 },
+    { ...result(3), composants: "excluded", subsIds: ["2"], score: 20 },
   ];
   render(<SearchResultsList resultsList={results} search="test" />);
   const substanceFilters = () =>
@@ -103,12 +105,18 @@ it("preserves the selected substance and matching medicines when changing sort",
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"))
       .filter((href) => href?.startsWith("/medicaments/"));
-  expect(medicineLinks()).toEqual(["/medicaments/test-2-comprime-2", "/medicaments/test-1-comprime-1"]);
+  expect(medicineLinks()).toEqual([
+    "/medicaments/test-2-comprime-2",
+    "/medicaments/test-1-comprime-1",
+  ]);
 
   fireEvent.click(
     screen.getAllByRole("button", { name: "ordre alphabétique" }).at(-1)!,
   );
-  expect(medicineLinks()).toEqual(["/medicaments/test-1-comprime-1", "/medicaments/test-2-comprime-2"]);
+  expect(medicineLinks()).toEqual([
+    "/medicaments/test-1-comprime-1",
+    "/medicaments/test-2-comprime-2",
+  ]);
   expect(
     substanceFilters().every((input) => (input as HTMLInputElement).checked),
   ).toBe(true);
@@ -119,8 +127,120 @@ it("preserves the selected substance and matching medicines when changing sort",
   fireEvent.click(
     screen.getAllByRole("button", { name: "pertinence" }).at(-1)!,
   );
-  expect(medicineLinks()).toEqual(["/medicaments/test-2-comprime-2", "/medicaments/test-1-comprime-1"]);
+  expect(medicineLinks()).toEqual([
+    "/medicaments/test-2-comprime-2",
+    "/medicaments/test-1-comprime-1",
+  ]);
   expect(
     substanceFilters().every((input) => (input as HTMLInputElement).checked),
   ).toBe(true);
+});
+
+it("names the substance filters with the title of the substances page, and the composants only if different", () => {
+  const results = [
+    // Title different from the composants
+    {
+      ...result(1),
+      composants: "cétylpyridinium (chlorure de)",
+      subsTitle: "chlorure de cétylpyridinium",
+      subsIds: ["00628"],
+    },
+    // Title same as the composants
+    {
+      ...result(2),
+      composants: "paracétamol",
+      subsTitle: "paracétamol",
+      subsIds: ["02202"],
+    },
+    // Title same as the cleaned composants (HTML entity and double spaces)
+    {
+      ...result(3),
+      composants: "codant pour l&rsquo;arylsulfatase  A",
+      subsTitle: "codant pour l’arylsulfatase A",
+      subsIds: ["12345"],
+    },
+    // No title
+    {
+      ...result(4),
+      composants: "caféine",
+      subsTitle: null,
+      subsIds: ["00420"],
+    },
+  ];
+  render(<SearchResultsList resultsList={results} search="test" />);
+  const substanceFilter = (name: RegExp) =>
+    screen.queryAllByRole("checkbox", { name });
+
+  expect(
+    substanceFilter(
+      /^chlorure de cétylpyridinium \(cétylpyridinium \(chlorure de\)\)/,
+    ),
+  ).not.toHaveLength(0);
+  expect(substanceFilter(/^paracétamol \(1\)$/)).not.toHaveLength(0);
+  expect(
+    substanceFilter(/^codant pour l’arylsulfatase A \(1\)$/),
+  ).not.toHaveLength(0);
+  expect(substanceFilter(/^caféine \(1\)$/)).not.toHaveLength(0);
+});
+
+it("resets filter selections when an equally sized result list replaces the search", () => {
+  const first = [
+    { ...result(1), composants: "included", subsIds: ["1"] },
+    { ...result(2), composants: "excluded", subsIds: ["2"] },
+  ];
+  const { rerender } = render(
+    <SearchResultsList resultsList={first} search="first" />,
+  );
+  fireEvent.click(
+    screen.getAllByRole("checkbox", { name: "included (1)" }).at(-1)!,
+  );
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
+    "1 résultat",
+  );
+  rerender(<SearchResultsList resultsList={[...first]} search="second" />);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
+    "2 résultats",
+  );
+  screen
+    .getAllByRole("checkbox", { name: "included (1)" })
+    .forEach((checkbox) => {
+      expect((checkbox as HTMLInputElement).checked).toBe(false);
+    });
+});
+
+it("keeps all sorting controls synchronized", () => {
+  render(<SearchResultsList resultsList={[result(1)]} />);
+  fireEvent.click(
+    screen.getAllByRole("button", { name: "ordre alphabétique" }).at(-1)!,
+  );
+  expect(
+    screen.queryAllByRole("button", { name: "ordre alphabétique" }),
+  ).toHaveLength(0);
+  fireEvent.click(screen.getAllByTitle("Trier par ordre décroissant").at(-1)!);
+  expect(screen.queryAllByTitle("Trier par ordre décroissant")).toHaveLength(0);
+  expect(screen.getAllByTitle("Trier par ordre croissant")).toHaveLength(3);
+});
+
+it("resets both the displayed results and active pagination for equal-length replacement lists", () => {
+  const props = {
+    allSubsFilters: [],
+    allAtcFilters: [],
+    allIndicationsFilters: [],
+  };
+  const first = Array.from({ length: 51 }, (_, index) => result(index + 1));
+  const second = Array.from({ length: 51 }, (_, index) => result(index + 101));
+  const { rerender } = render(
+    <SearchResultsPagination {...props} resultsList={first} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
+  expect(
+    screen.getByRole("button", { name: "Page 2" }).getAttribute("aria-current"),
+  ).toBe("true");
+  rerender(<SearchResultsPagination {...props} resultsList={second} />);
+  expect(
+    screen.getByRole("link", { name: /^Test 101\s*, comprimé$/ }),
+  ).not.toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current"),
+  ).toBe("true");
 });

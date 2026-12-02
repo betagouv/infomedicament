@@ -1,6 +1,7 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
+import BreadcrumbJsonLd from "@/components/generic/BreadcrumbJsonLd";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import PageListContent from "@/components/list/PageListContent";
 import { getLetters } from "@/db/utils/letters";
 import { getSubstancesResumeWithLetter } from "@/db/utils/substances";
@@ -17,18 +18,28 @@ export async function generateStaticParams() {
 }
 const PAGE_LABEL: string = "Liste des substances";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(props: {
+  params: Promise<{ letter: string }>;
+}): Promise<Metadata> {
+  const { letter } = await props.params;
   return {
-    title: PAGE_LABEL,
-    description: "Retrouvez les substances classées par ordre alphabétique pour accéder rapidement aux informations recherchées.",
-  }
+    title: `${PAGE_LABEL} — Lettre ${decodeURIComponent(letter)}`,
+    description:
+      "Retrouvez les substances classées par ordre alphabétique pour accéder rapidement aux informations recherchées.",
+  };
 }
 
 export default async function Page(props: {
   params: Promise<{ letter: string }>;
 }) {
-  const { letter } = await props.params;
-  return <CachedSubstancesList letter={letter} />;
+  const { letter: rawLetter } = await props.params;
+  const letter = decodeURIComponent(rawLetter);
+  return (
+    <>
+      <StartDsfrOnHydration />
+      <CachedSubstancesList letter={letter} />
+    </>
+  );
 }
 
 async function CachedSubstancesList({ letter }: { letter: string }) {
@@ -42,6 +53,11 @@ async function CachedSubstancesList({ letter }: { letter: string }) {
 
   return (
     <ContentContainer frContainer>
+      {/* Structured data of the breadcrumb: from the URL of the page */}
+      <BreadcrumbJsonLd
+        path={`/substances/${encodeURIComponent(letter)}`}
+        name={`${PAGE_LABEL} : ${letter}`}
+      />
       <Breadcrumb
         segments={[{ label: "Accueil", linkProps: { href: "/" } }]}
         currentPageLabel={PAGE_LABEL}
@@ -54,7 +70,6 @@ async function CachedSubstancesList({ letter }: { letter: string }) {
         type={DataTypeEnum.SUBSTANCE}
         currentLetter={letter}
       />
-      <RatingToaster pageId={`${PAGE_LABEL} ${letter}`} />
     </ContentContainer>
   );
 }

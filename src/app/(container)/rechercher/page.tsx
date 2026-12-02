@@ -1,10 +1,10 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import { getSearchResults, getSynonymSuggestion } from "@/db/utils";
 import AdvancedSearchResults from "@/components/search/AdvancedSearchResults";
 import { getCachedAdvancedSearchPage } from "@/db/utils/advancedSearch";
 import SearchPage, {
   SearchResultsContent,
 } from "@/components/search/SearchPage";
-import RatingToaster from "@/components/rating/RatingToaster";
 import AutocompleteSearch from "@/components/search/autocomplete/AutocompleteSearch";
 import SearchResultsLoading from "@/components/search/SearchResultsLoading";
 import {
@@ -23,9 +23,18 @@ export async function generateMetadata(props: {
   searchParams?: Promise<Record<string, string | string[]>>;
 }): Promise<Metadata> {
   // Result pages (any query param) are not indexed, but their links are followed.
-  const hasQuery = Object.keys((await props.searchParams) ?? {}).length > 0;
+  const params = (await props.searchParams) ?? {};
+  const hasQuery = Object.keys(params).length > 0;
+  const firstValue = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value[0] : value;
+  const search = firstValue(params.s)?.trim();
+  const isAdvanced = firstValue(params.advanced) === "1";
   return {
-    title: "Recherche",
+    title: isAdvanced
+      ? "Recherche avancée"
+      : search
+        ? `Recherche : ${search}`
+        : "Recherche",
     description:
       "Recherchez un médicament par nom, substance active et / ou indication et accédez à sa notice, son RCP et ses informations.",
     ...(hasQuery && { robots: { index: false, follow: true } }),
@@ -36,15 +45,18 @@ export default function Page(props: {
   searchParams?: Promise<Record<string, string | string[]>>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <SearchPage searchInput={<AutocompleteSearch inputName="s" />}>
-          <SearchResultsLoading />
-        </SearchPage>
-      }
-    >
-      <SearchResults searchParams={props.searchParams} />
-    </Suspense>
+    <>
+      <StartDsfrOnHydration />
+      <Suspense
+        fallback={
+          <SearchPage searchInput={<AutocompleteSearch inputName="s" />}>
+            <SearchResultsLoading />
+          </SearchPage>
+        }
+      >
+        <SearchResults searchParams={props.searchParams} />
+      </Suspense>
+    </>
   );
 }
 
@@ -131,7 +143,6 @@ async function Results({
           criteria={advancedCriteria}
           options={resultOptions}
         />
-        <RatingToaster pageId="Recherche avancée" />
       </>
     );
   }
@@ -152,7 +163,6 @@ async function Results({
         searchResults={hasSearchRequest ? results : undefined}
         synonymTerms={synonymTerms}
       />
-      <RatingToaster pageId={`Recherche ${search ? search : ""}`} />
     </>
   );
 }

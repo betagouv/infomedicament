@@ -1,3 +1,4 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import { Suspense } from "react";
 import MedicamentPageLoading from "@/components/medicaments/MedicamentPageLoading";
 import { Metadata } from "next";
@@ -7,9 +8,9 @@ import MedicamentPage from "@/components/medicaments/MedicamentPage";
 import { getIdFromSlug, getNumericIdFromSlug } from "@/utils/slug";
 import { getSpecSlug } from "@/utils/specialites";
 
-export async function generateMetadata(
-  props: { params: Promise<{ slug: string }> },
-): Promise<Metadata> {
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await props.params;
   const CIS = getNumericIdFromSlug(slug);
 
@@ -33,9 +34,12 @@ export async function generateMetadata(
 
 export default function Page(props: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense fallback={<MedicamentPageLoading isAdvanced />}>
-      <ResolvedMedicamentAdvancedPage params={props.params} />
-    </Suspense>
+    <>
+      <StartDsfrOnHydration />
+      <Suspense fallback={<MedicamentPageLoading isAdvanced />}>
+        <ResolvedMedicamentAdvancedPage params={props.params} />
+      </Suspense>
+    </>
   );
 }
 

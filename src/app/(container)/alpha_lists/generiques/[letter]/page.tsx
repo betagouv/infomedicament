@@ -1,6 +1,7 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
+import BreadcrumbJsonLd from "@/components/generic/BreadcrumbJsonLd";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import PageListContent from "@/components/list/PageListContent";
 import { getLetters } from "@/db/utils/letters";
 import { getGenericsResumeWithLetter } from "@/db/utils/generics";
@@ -17,18 +18,27 @@ export async function generateStaticParams() {
 }
 const PAGE_LABEL: string = "Liste des groupes génériques";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(props: {
+  params: Promise<{ letter: string }>;
+}): Promise<Metadata> {
+  const { letter } = await props.params;
   return {
-    title: PAGE_LABEL,
-    description: "Retrouvez les groupes génériques classés par ordre alphabétique : leurs spécialités et leur équivalence avec les médicaments de référence.",
-  }
+    title: `${PAGE_LABEL} — Lettre ${letter}`,
+    description:
+      "Retrouvez les groupes génériques classés par ordre alphabétique : leurs spécialités et leur équivalence avec les médicaments de référence.",
+  };
 }
 
 export default async function Page(props: {
   params: Promise<{ letter: string }>;
 }) {
   const { letter } = await props.params;
-  return <CachedGenericsList letter={letter} />;
+  return (
+    <>
+      <StartDsfrOnHydration />
+      <CachedGenericsList letter={letter} />
+    </>
+  );
 }
 
 async function CachedGenericsList({ letter }: { letter: string }) {
@@ -42,6 +52,11 @@ async function CachedGenericsList({ letter }: { letter: string }) {
 
   return (
     <ContentContainer frContainer>
+      {/* Structured data of the breadcrumb: from the URL of the page */}
+      <BreadcrumbJsonLd
+        path={`/generiques/${encodeURIComponent(letter)}`}
+        name={`${PAGE_LABEL} : ${letter}`}
+      />
       <Breadcrumb
         segments={[{ label: "Accueil", linkProps: { href: "/" } }]}
         currentPageLabel={PAGE_LABEL}
@@ -55,7 +70,6 @@ async function CachedGenericsList({ letter }: { letter: string }) {
         currentLetter={letter}
         isGeneric
       />
-      <RatingToaster pageId={`${PAGE_LABEL} ${letter}`} />
     </ContentContainer>
   );
 }

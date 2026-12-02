@@ -30,8 +30,20 @@ const names: AnsmSubstanceNom[] = [
 ];
 
 const elements: AnsmElement[] = [
-  { cis: "1", numero_element: 2, denomination: "second", ordre: 2 },
-  { cis: "1", numero_element: 1, denomination: "first", ordre: 1 },
+  {
+    cis: "1",
+    numero_element: 2,
+    denomination: "second",
+    ordre: 2,
+    reference_dosage: null,
+  },
+  {
+    cis: "1",
+    numero_element: 1,
+    denomination: "first",
+    ordre: 1,
+    reference_dosage: null,
+  },
 ];
 
 function component(overrides: Partial<AnsmComposant> = {}): AnsmComposant {
@@ -125,8 +137,20 @@ describe("substance catalog mapping", () => {
 
   it("omits cell-source metadata from the displayed substance label", () => {
     const [result] = toCompositionComponents(
-      [component({ code_substance: "65853", substance: "avélumab ((MAMMIFERE/HAMSTER/CELLULES CHO))" })],
-      [{ code_substance: "65853", code_nom: "65853", nom: "avélumab", type: "CANONIQUE" }],
+      [
+        component({
+          code_substance: "65853",
+          substance: "avélumab ((MAMMIFERE/HAMSTER/CELLULES CHO))",
+        }),
+      ],
+      [
+        {
+          code_substance: "65853",
+          code_nom: "65853",
+          nom: "avélumab",
+          type: "CANONIQUE",
+        },
+      ],
       elements,
     );
     expect(result).toMatchObject({
@@ -140,10 +164,64 @@ describe("legacy substance-set semantics", () => {
   it("treats a parent and active fraction as one component", () => {
     const rows = [
       component({ numero_composant: 1, ordre: 1, code_substance: "parent" }),
-      component({ numero_composant: 10, ordre: 1, code_substance: "fraction" }),
+      component({
+        numero_composant: 10,
+        ordre: 1,
+        code_substance: "fraction",
+        nature: "Fraction active",
+      }),
     ];
     expect(compositionMatchesSubstanceSet(rows, ["fraction"])).toBe(true);
     expect(hasExactlyOneComponent(rows)).toBe(true);
+  });
+
+  it("is not a single component with several active fractions", () => {
+    // N(2)-L-alanyl-L-glutamine and its active fractions alanine and glutamine
+    const rows = [
+      component({ numero_composant: 1, ordre: 1, code_substance: "dipeptide" }),
+      component({
+        numero_composant: 3,
+        ordre: 1,
+        code_substance: "alanine",
+        nature: "Fraction active",
+      }),
+      component({
+        numero_composant: 4,
+        ordre: 1,
+        code_substance: "glutamine",
+        nature: "Fraction active",
+      }),
+    ];
+    expect(hasExactlyOneComponent(rows)).toBe(false);
+    // Matches only the displayed substances: all the active fractions
+    expect(compositionMatchesSubstanceSet(rows, ["glutamine"])).toBe(false);
+    expect(compositionMatchesSubstanceSet(rows, ["alanine"])).toBe(false);
+    expect(compositionMatchesSubstanceSet(rows, ["dipeptide"])).toBe(false);
+    expect(compositionMatchesSubstanceSet(rows, ["glutamine", "alanine"])).toBe(
+      true,
+    );
+  });
+
+  it("matches the active fraction, not its active substance", () => {
+    const rows = [
+      component({ numero_composant: 1, ordre: 1, code_substance: "parent" }),
+      component({
+        numero_composant: 10,
+        ordre: 1,
+        code_substance: "fraction",
+        nature: "Fraction active",
+      }),
+    ];
+    expect(compositionMatchesSubstanceSet(rows, ["fraction"])).toBe(true);
+    expect(compositionMatchesSubstanceSet(rows, ["parent"])).toBe(false);
+  });
+
+  it("is not a single component with several active substances", () => {
+    const rows = [
+      component({ numero_composant: 1, ordre: 1, code_substance: "a" }),
+      component({ numero_composant: 2, ordre: 1, code_substance: "b" }),
+    ];
+    expect(hasExactlyOneComponent(rows)).toBe(false);
   });
 
   it("requires the complete set across distinct components", () => {
@@ -166,12 +244,14 @@ describe("legacy substance-set semantics", () => {
     expect(compositionMatchesSubstanceSet(rows, ["a", "b"])).toBe(true);
   });
 
-  it("matches one substance repeated across distinct elements", () => {
+  it("matches one substance repeated across distinct elements only when requested as many times", () => {
     const rows = [
       component({ numero_element: 1, code_substance: "a" }),
       component({ numero_element: 2, code_substance: "a" }),
     ];
     expect(hasExactlyOneComponent(rows)).toBe(false);
-    expect(compositionMatchesSubstanceSet(rows, ["a"])).toBe(true);
+    expect(compositionMatchesSubstanceSet(rows, ["a"])).toBe(false);
+    expect(compositionMatchesSubstanceSet(rows, ["a", "a"])).toBe(true);
+    expect(compositionMatchesSubstanceSet(rows, ["a", "a", "a"])).toBe(false);
   });
 });

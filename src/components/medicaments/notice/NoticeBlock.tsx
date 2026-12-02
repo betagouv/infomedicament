@@ -1,7 +1,7 @@
 "use client";
 
 import { HTMLAttributes } from "react";
-import styled from 'styled-components';
+import styled from "styled-components";
 import { fr } from "@codegouvfr/react-dsfr";
 import ContentContainer from "@/components/generic/ContentContainer";
 import DocumentHtml from "../DocumentHtml";
@@ -18,14 +18,23 @@ const NoticeBlockContainer = styled.div`
   }
   .notice-highlight-quote {
     background-color: var(--yellow-tournesol-950-100);
+    color: inherit;
     border-radius: 2px;
+  }
+
+  :root[data-fr-theme="dark"] & {
+    .notice-highlight,
+    .notice-highlight-quote {
+      background-color: var(--yellow-tournesol-sun-407-moon-922);
+      color: #161616;
+    }
   }
 `;
 
 interface NoticeBlockProps extends HTMLAttributes<HTMLDivElement> {
-  notice?: NoticeData,
-  specialite?: DetailedSpecialite,
-  definitions?: Definition[],
+  notice?: NoticeData;
+  specialite?: DetailedSpecialite;
+  definitions?: Definition[];
 }
 
 function NoticeBlock({
@@ -34,21 +43,26 @@ function NoticeBlock({
   definitions,
   ...props
 }: NoticeBlockProps) {
-
   return (
     <NoticeBlockContainer
       {...props}
       className={[props.className, fr.cx("fr-mt-3w")].join(" ")}
     >
-      <ContentContainer id="noticeContainer">
+      <ContentContainer
+        id="noticeContainer"
+        data-print-subtitle={notice?.dateNotif || undefined}
+      >
         {notice ? (
-          <DocumentHtml contentHtml={notice.contentHtml} definitions={definitions} />
-        ) : (specialite && isCentralisee(specialite)) ? (
+          <DocumentHtml
+            contentHtml={notice.contentHtml}
+            definitions={definitions}
+          />
+        ) : specialite && isCentralisee(specialite) ? (
           <CentraliseBlock />
         ) : null}
       </ContentContainer>
     </NoticeBlockContainer>
   );
-};
+}
 
 export default NoticeBlock;

@@ -1,6 +1,7 @@
+import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import Breadcrumb from "@codegouvfr/react-dsfr/Breadcrumb";
+import BreadcrumbJsonLd from "@/components/generic/BreadcrumbJsonLd";
 import ContentContainer from "@/components/generic/ContentContainer";
-import RatingToaster from "@/components/rating/RatingToaster";
 import PageListContent from "@/components/list/PageListContent";
 import { getLetters } from "@/db/utils/letters";
 import { getResumeSpecsGroupsWithLetter } from "@/db/utils/specialities";
@@ -18,18 +19,27 @@ export async function generateStaticParams() {
 }
 const PAGE_LABEL: string = "Liste des médicaments";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(props: {
+  params: Promise<{ letter: string }>;
+}): Promise<Metadata> {
+  const { letter } = await props.params;
   return {
-    title: PAGE_LABEL,
-    description: "Retrouvez les médicaments classés par ordre alphabétique pour accéder rapidement aux informations recherchées.",
-  }
+    title: `${PAGE_LABEL} — Lettre ${letter}`,
+    description:
+      "Retrouvez les médicaments classés par ordre alphabétique pour accéder rapidement aux informations recherchées.",
+  };
 }
 
 export default async function Page(props: {
   params: Promise<{ letter: string }>;
 }) {
   const { letter } = await props.params;
-  return <CachedMedicamentsList letter={letter} />;
+  return (
+    <>
+      <StartDsfrOnHydration />
+      <CachedMedicamentsList letter={letter} />
+    </>
+  );
 }
 
 async function CachedMedicamentsList({ letter }: { letter: string }) {
@@ -45,6 +55,11 @@ async function CachedMedicamentsList({ letter }: { letter: string }) {
 
   return (
     <ContentContainer frContainer>
+      {/* Structured data of the breadcrumb: from the URL of the page */}
+      <BreadcrumbJsonLd
+        path={`/medicaments/${encodeURIComponent(letter)}`}
+        name={`${PAGE_LABEL} : ${letter}`}
+      />
       <Breadcrumb
         segments={[{ label: "Accueil", linkProps: { href: "/" } }]}
         currentPageLabel={PAGE_LABEL}
@@ -57,7 +72,6 @@ async function CachedMedicamentsList({ letter }: { letter: string }) {
         type={DataTypeEnum.MEDICAMENT}
         currentLetter={letter}
       />
-      <RatingToaster pageId={`${PAGE_LABEL} ${letter}`} />
     </ContentContainer>
   );
 }

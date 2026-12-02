@@ -27,7 +27,7 @@ const cspHeader = `
     media-src 'self';
     connect-src 'self' ${process.env.NEXT_PUBLIC_MATOMO_URL} https://sentry.incubateur.net;
     frame-src https://www.youtube.com/;
-`
+`;
 
 // Same as cspHeader but allows any domain to embed via iframe (for /interactions/embed)
 const embedCspHeader = cspHeader.replace(
@@ -89,12 +89,13 @@ const nextConfig = {
         destination: "/alpha_lists/indications/A",
       },
       {
-        source: "/substances/:letter([A-Za-z0-9\\(\\[])",
+        // "(" and "[" also encoded ("%28", "%5B"), e.g. by the crawlers
+        source: "/substances/:letter([A-Za-z0-9\\(\\[]|%28|%5[Bb])",
         destination: "/alpha_lists/substances/:letter",
       },
       {
         source: "/substances",
-        destination: "/alpha_lists/substances/%28",
+        destination: "/alpha_lists/substances/A",
       },
       {
         source: "/generiques/:letter([A-Za-z])",
@@ -103,10 +104,6 @@ const nextConfig = {
       {
         source: "/generiques",
         destination: "/alpha_lists/generiques/A",
-      },
-      {
-        source: "/atc",
-        destination: "/atc/A",
       },
     ];
   },

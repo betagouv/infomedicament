@@ -27,7 +27,7 @@ Les variables principales sont :
 - `DATABASE_URL` : l'URL PostgreSQL utilisée par l'application;
 - `PDBM_URL` : l'URL MySQL de la copie locale de la BDPM.
 - `RATE_LIMIT` : la limite par minute et par IP, appliquée séparément aux navigations de pages et aux endpoints applicatifs (200 par défaut). Les ressources statiques et les requêtes RSC/prefetch internes à Next.js ne sont pas comptées;
-- `RATE_LIMIT_ENABLED` : définir à `false` pour désactiver temporairement ces deux limites, notamment pendant les tests de charge. La limite dédiée de `/rating` reste active.
+- `RATE_LIMIT_ENABLED` : définir à `false` pour désactiver temporairement ces deux limites, notamment pendant les tests de charge.
 
 `DATABASE_URL` doit être définie si vous lancez l'application hors Dev Container.
 Dans le Dev Container, l'application sait aussi utiliser les identifiants
@@ -65,6 +65,17 @@ _NB: certains tests d'intégration nécessitent un accès aux bases de données 
 ```
 npm test
 ```
+
+### Formater le code
+
+```bash
+npm run format
+npm run format:check
+```
+
+Prettier formate les fichiers pris en charge du dépôt et respecte `.gitignore`
+et `.prettierignore`. La CI vérifie le formatage à chaque pull request vers `main`
+et à chaque push sur `main`.
 
 ### Charger les données issue de la BDPM
 
@@ -186,8 +197,8 @@ La branche "production" est protégée et nécessite de faire une pull request p
 
 On utilise différents types de tests.
 
-- des tests unitaires (*.test.ts)
-- des tests d'integration (*.integration.test.ts) qui nécessitent d'avoir une copie locale des données de staging
-- des tests d'UI (snapshots) (*.ui.test.tsx) qui stockent l'état attendu de certaines pages et nous prévient en cas de régressions
+- des tests unitaires (\*.test.ts)
+- des tests d'integration (\*.integration.test.ts) qui nécessitent d'avoir une copie locale des données de staging
+- des tests d'UI (snapshots) (\*.ui.test.tsx) qui stockent l'état attendu de certaines pages et nous prévient en cas de régressions
 
 Chacuns de ces types de tests peuvent être exécutés séparemments (voir les commandes dédiées dans le package.json)

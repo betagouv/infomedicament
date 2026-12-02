@@ -4,20 +4,30 @@ import { ATCError } from "@/utils/atc";
 import { ATC, ATC1, ATCLabels, ATCSubstances } from "@/types/ATCTypes";
 import { ResumeSpecGroup, ResumeSpecialite } from "@/types/SpecialiteTypes";
 import db from "@/db/";
-import { RefAtcFriendlyNiveau1, RefAtcFriendlyNiveau2 } from "../types";
+import {
+  RefAtcFriendlyNiveau1,
+  RefAtcFriendlyNiveau2,
+  ResumeSubstance,
+} from "../types";
 import type { Substance } from "@/types/SubstanceTypes";
 import { getComposantsList } from "./composants";
-import { getSubstancesResume } from "./substances";
+import { getResumeSubstancesByNomId } from "./substances";
 import { VISIBLE_SPECIALITE_AVAILABILITIES } from "./specialiteCatalog";
 
 export async function getAtcCode(CIS: string): Promise<string | undefined> {
   "use cache: remote";
 
+  // A specialty can have several ATC mappings. Keep the same stable primary
+  // code as the summary builder and pediatric RCP reader in dataeng.
   const result = await db
-    .selectFrom("cis_atc")
-    .innerJoin("atc", "atc.code_terme", "cis_atc.code_terme_atc")
-    .select("atc.code")
-    .where("cis_atc.code_cis", "=", CIS)
+    .selectFrom("ansm_specialite_atc")
+    .innerJoin("ansm_atc", "ansm_atc.code", "ansm_specialite_atc.code_atc")
+    .select("ansm_atc.libelle_abr as code")
+    .where("ansm_specialite_atc.cis", "=", CIS)
+    .where("ansm_atc.libelle_abr", "is not", null)
+    .where("ansm_atc.libelle_abr", "!=", "")
+    .orderBy("ansm_atc.libelle_abr", "asc")
+    .orderBy("ansm_atc.code", "asc")
     .executeTakeFirst();
 
   return result?.code ?? undefined;
@@ -41,10 +51,13 @@ async function getCISCodesForAtcs(
   if (childCodes.length === 0) return cisByParent;
 
   const rows = await db
-    .selectFrom("cis_atc")
-    .innerJoin("atc", "atc.code_terme", "cis_atc.code_terme_atc")
-    .select(["cis_atc.code_cis", "atc.code as atc_code"])
-    .where("atc.code", "in", childCodes)
+    .selectFrom("ansm_specialite_atc")
+    .innerJoin("ansm_atc", "ansm_atc.code", "ansm_specialite_atc.code_atc")
+    .select([
+      "ansm_specialite_atc.cis as code_cis",
+      "ansm_atc.libelle_abr as atc_code",
+    ])
+    .where("ansm_atc.libelle_abr", "in", childCodes)
     .execute();
 
   for (const row of rows) {
@@ -62,9 +75,9 @@ async function getCISCodesForAtcs(
 async function buildFullAtcChildren(atc2Code: string): Promise<ATC[]> {
   "use cache: remote";
   const rows = await db
-    .selectFrom("atc")
-    .select(["code", "label_court"])
-    .where("code", "like", `${atc2Code}%`)
+    .selectFrom("ansm_atc")
+    .select(["libelle_abr as code", "libelle_court as label_court"])
+    .where("libelle_abr", "like", `${atc2Code}%`)
     .execute();
 
   return rows.map((row) => ({
@@ -90,13 +103,29 @@ export async function getSubstancesByAtc(atc2: ATC): Promise<Substance[]> {
   const components = await getComposantsList(visibleRows.map((row) => row.cis));
 
   return components
-    .map(({ SubsId, NomId, NomLib }) => ({ SubsId, NomId, NomLib }))
+    .map(({ SubsId, NomId, NomLib, isCanonical }) => ({
+      SubsId,
+      NomId,
+      NomLib,
+      isCanonical,
+    }))
     .filter(
       (substance, index, all) =>
         all.findIndex((candidate) => candidate.NomId === substance.NomId) ===
         index,
     )
     .sort((left, right) => left.NomLib.localeCompare(right.NomLib, "fr"));
+}
+
+// Loads the resume_substances displayed on an ATC2 page.
+export async function getResumeSubstancesByAtc(
+  atc2: ATC,
+): Promise<ResumeSubstance[]> {
+  "use cache: remote";
+  const substances = await getSubstancesByAtc(atc2);
+  const nomIds = [...new Set(substances.map((s) => s.NomId.trim()))];
+  if (nomIds.length === 0) return [];
+  return getResumeSubstancesByNomId(nomIds);
 }
 
 export async function getAtcMenuItems(): Promise<
@@ -157,7 +186,10 @@ export async function getAtc(): Promise<ATC1[]> {
       .selectFrom("ref_atc_friendly_niveau_2")
       .select(["code", "definition_sous_classe", "libelle"])
       .execute(),
-    db.selectFrom("atc").select(["code", "label_court"]).execute(),
+    db
+      .selectFrom("ansm_atc")
+      .select(["libelle_abr as code", "libelle_court as label_court"])
+      .execute(),
   ]);
   const descendants = groupAtcDescendants(descendantRows);
 
@@ -188,9 +220,9 @@ export async function getAtc1(code: string): Promise<ATC1> {
       .where("code", "like", `${parentCode}%`)
       .execute(),
     db
-      .selectFrom("atc")
-      .select(["code", "label_court"])
-      .where("code", "like", `${parentCode}%`)
+      .selectFrom("ansm_atc")
+      .select(["libelle_abr as code", "libelle_court as label_court"])
+      .where("libelle_abr", "like", `${parentCode}%`)
       .execute(),
   ]);
   if (!record) throw new ATCError(parentCode);
@@ -338,43 +370,26 @@ export async function getAtc1DefinitionData(
   );
 
   if (substancesWithCIS.length === 0) {
-    return atc1.children.map((atc2) => ({
-      atc: atc2,
-      substances: [],
-    }));
+    return atc1.children.map((atc2) => ({ atc: atc2, substances: [] }));
   }
 
-  // Group substances by ATC2
-  const atc2ToSubstances = new Map<string, Substance[]>();
-  for (const [atc2Code, cisList] of atc2ToCIS) {
-    const substances = substancesWithCIS
-      .filter((substance) => cisList.has(substance.SpecId))
-      .map(({ SubsId, NomId, NomLib }) => ({ SubsId, NomId, NomLib }));
-
-    atc2ToSubstances.set(atc2Code, substances);
-  }
-
-  // Apply the same summary lookup as the ATC2 destination pages.
-  const allSubstanceIDs = [
-    ...new Set(substancesWithCIS.map((s) => s.NomId.trim())),
-  ];
-
-  const allResumes = await getSubstancesResume(allSubstanceIDs);
-
-  // Build result
-  const allATC: ATCSubstances[] = atc1.children.map((atc2) => {
-    const substances = atc2ToSubstances.get(atc2.code) ?? [];
-    const substanceIDs = new Set(substances.map((s) => s.NomId.trim()));
-
+  // Fetch the resume_substances rows for all substances at once (same source the ATC2 page counts from)
+  const allNomIds = [...new Set(substancesWithCIS.map((s) => s.NomId.trim()))];
+  const allResumeSubstances = await getResumeSubstancesByNomId(allNomIds);
+  return atc1.children.map((atc2) => {
+    const cisSet = atc2ToCIS.get(atc2.code) ?? new Set<string>();
+    const substancesNomIds = new Set(
+      substancesWithCIS
+        .filter((s) => s.SpecId && cisSet.has(s.SpecId))
+        .map((s) => s.NomId.trim()),
+    );
     return {
       atc: atc2,
-      substances: allResumes.filter((substance) =>
-        substanceIDs.has(substance.NomId.trim()),
+      substances: allResumeSubstances.filter((substance) =>
+        substancesNomIds.has(substance.NomId.trim()),
       ),
     };
   });
-
-  return allATC;
 }
 
 async function getAtc1LabelRows() {

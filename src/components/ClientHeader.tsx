@@ -91,7 +91,10 @@ export default function ClientHeader({
           {
             text: "Classes de médicament",
             menuLinks: atcs.map((atc) => ({
-              linkProps: { href: `/atc/${getAtcSlug(atc.code, atc.label)}`, prefetch: false },
+              linkProps: {
+                href: `/atc/${getAtcSlug(atc.code, atc.label)}`,
+                prefetch: false,
+              },
               text: atc.label,
             })),
           },
@@ -104,7 +107,7 @@ export default function ClientHeader({
               },
               {
                 text: "Toutes les substances actives",
-                linkProps: { href: "/substances/(", prefetch: false },
+                linkProps: { href: "/substances/[", prefetch: false },
               },
               {
                 text: "Toutes les indications",

@@ -153,7 +153,7 @@ export function AutocompleteSearchInput({
   const listboxId = `${id}-listbox`;
 
   return (
-    <div style={{ position: "relative", width: "100%" }}>
+    <div id="search" style={{ position: "relative", width: "100%" }}>
       <input
         id={id}
         role={disableSuggestions ? undefined : "combobox"}
@@ -214,13 +214,18 @@ export function AutocompleteSearchInput({
           }}
         >
           {autocompleteSections.map((section, sectionIndex) => (
-            <li key={section.type} role="presentation">
+            <li
+              key={section.type}
+              role="presentation"
+              style={{
+                paddingTop: "16px",
+              }}
+            >
               <div
                 style={{
-                  padding: "8px 16px 4px",
+                  padding: "0px 16px 2px",
                   fontSize: "0.75rem",
                   fontWeight: 700,
-                  color: "var(--text-mention-grey, #666)",
                   textTransform: "uppercase",
                 }}
               >
@@ -243,11 +248,15 @@ export function AutocompleteSearchInput({
                         selectOption(option);
                       }}
                       style={{
-                        padding: "8px 16px",
+                        padding: "0px 16px 8px",
                         cursor: "pointer",
                         backgroundColor:
                           index === activeIndex
-                            ? "var(--background-alt-blue-france, #f0f0fb)"
+                            ? "var(--background-active-blue-france)"
+                            : undefined,
+                        color:
+                          index === activeIndex
+                            ? "var(--text-inverted-blue-france)"
                             : undefined,
                       }}
                     >
@@ -256,7 +265,10 @@ export function AutocompleteSearchInput({
                         <span
                           style={{
                             display: "block",
-                            color: "var(--text-mention-grey, #666)",
+                            color:
+                              index === activeIndex
+                                ? "inherit"
+                                : "var(--text-mention-grey, #666)",
                             fontSize: "0.875rem",
                           }}
                         >

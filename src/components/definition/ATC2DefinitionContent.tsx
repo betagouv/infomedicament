@@ -13,21 +13,25 @@ interface ATC2DefinitionContentProps extends HTMLAttributes<HTMLDivElement> {
   dataList: ResumeSubstance[];
 }
 
-function ATC2DefinitionContent({ atc, articles, dataList }: ATC2DefinitionContentProps) {
+function ATC2DefinitionContent({
+  atc,
+  articles,
+  dataList,
+}: ATC2DefinitionContentProps) {
   const title = `${dataList.length} ${dataList.length > 1 ? "substances actives" : "substance active"}`;
 
   return (
     <PageDefinitionContent
-      title={title}
+      title={atc.label}
       definition={atc.description}
       definitionType="Sous-classe de médicament"
-      definitionTitle={atc.label}
+      listTitle={title}
       dataList={dataList}
       dataType={DataTypeEnum.SUBSTANCE}
       articles={articles}
       articleTrackingFrom="Page ATC2"
     />
   );
-};
+}
 
 export default ATC2DefinitionContent;

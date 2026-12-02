@@ -43,6 +43,43 @@ export function groupSpecialites<T extends Specialite>(
   return allGroups;
 }
 
+// A group gathers specialites by name, whatever their composition:
+// keeps in each group only the specialites of the CIS list, and removes the empty groups
+export function filterSpecsGroupsByCIS(
+  specsGroups: ResumeSpecGroup[],
+  CISList: string[],
+): ResumeSpecGroup[] {
+  return specsGroups
+    .map((group) => {
+      const specialites = group.specialites.filter((spec) =>
+        CISList.includes(spec[0].trim()),
+      );
+      const filteredGroup = {
+        ...group,
+        CISList: group.CISList.filter((cis) => CISList.includes(cis.trim())),
+        specialites: specialites,
+        shortSpecialites: group.shortSpecialites.filter((spec) =>
+          CISList.includes(spec.SpecId.trim()),
+        ),
+      };
+      // The group substances come from its first specialite
+      const firstSpec = specialites[0];
+      if (
+        !firstSpec ||
+        firstSpec[0] === group.specialites[0][0] ||
+        firstSpec[5] === undefined
+      )
+        return filteredGroup;
+      return {
+        ...filteredGroup,
+        composants: firstSpec[5],
+        subsIds: firstSpec[6].split(","),
+        subsNamesIds: firstSpec[7].split(","),
+      };
+    })
+    .filter((group) => group.CISList.length > 0);
+}
+
 export function isCentralisee(
   specialite: DetailedSpecialite | Specialite,
 ): boolean {
@@ -60,26 +97,54 @@ export function isCommercialisee(
   return true;
 }
 
-// Summary rows only contain the legacy status; status 2 retains the pending
-// unavailability warning until catalogue availability is supplied.
+// Legacy status 2 conflates limited availability and completed withdrawal.
+// Only presentation-level evidence can establish an upcoming or completed stop.
 export function getAvailabilityWarning(
   specialite: Specialite | ShortSpecialite | ResumeSpecialite,
 ) {
-  if (specialite.availability === "INDISPONIBLE") {
+  const info = {
+    severity: "info" as const,
+    color: "var(--text-action-high-blue-france)",
+  };
+  if (specialite.marketingStatus === "stopped") {
     return {
       title: "Ce médicament n'est plus disponible sur le marché.",
       severity: "error" as const,
       color: "var(--text-default-error)",
     };
   }
-  if (
-    specialite.availability === "PARTIELLE" ||
-    (specialite.availability == null && !isCommercialisee(specialite))
-  ) {
+  if (specialite.marketingStatus === "stopping") {
     return {
       title: "Ce médicament ne sera bientôt plus disponible sur le marché.",
-      severity: "info" as const,
-      color: "var(--text-action-high-blue-france)",
+      ...info,
+    };
+  }
+  if (specialite.marketingStatus === "not-marketed") {
+    return {
+      title: "Ce médicament n'est pas commercialisé actuellement.",
+      ...info,
+    };
+  }
+  if (specialite.availability === "INDISPONIBLE") {
+    return {
+      title:
+        "statutAutorisation" in specialite &&
+        specialite.statutAutorisation === "Valide"
+          ? "Ce médicament dispose d'une autorisation, mais n'est pas disponible actuellement."
+          : "Ce médicament n'est pas disponible actuellement.",
+      ...info,
+    };
+  }
+  if (specialite.availability === "PARTIELLE") {
+    return {
+      title: "La disponibilité de ce médicament est limitée.",
+      ...info,
+    };
+  }
+  if (specialite.availability == null && !isCommercialisee(specialite)) {
+    return {
+      title: "La disponibilité de ce médicament est limitée ou interrompue.",
+      ...info,
     };
   }
   return null;
@@ -225,7 +290,9 @@ export function getSpecSlug(cis: string, name: string): string {
   return getSlug(cis, name);
 }
 
-export type SpecialiteWithGenericGroup = DetailedSpecialite & { genericGroupCode: number };
+export type SpecialiteWithGenericGroup = DetailedSpecialite & {
+  genericGroupCode: number;
+};
 
 export function hasGenericGroup(
   specialite: DetailedSpecialite,
