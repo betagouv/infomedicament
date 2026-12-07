@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCanonicalMedicineSlug } from "@/db/utils/canonicalMedicineSlug";
+import { getNumericIdFromSlug } from "@/utils/slug";
 import { logger } from "@/lib/logger";
 import { isRateLimited } from "@/utils/rate-limit";
 
@@ -126,7 +128,7 @@ function applyRateLimit(
   return response;
 }
 
-export function proxy(req: NextRequest) {
+function applyRequestPolicy(req: NextRequest) {
   const url = req.nextUrl;
   const id = requestId(req);
 
@@ -160,4 +162,42 @@ export function proxy(req: NextRequest) {
   }
 
   return applyRateLimit(req, id, `${ip}:page`, rateLimit.limit);
+}
+
+export async function proxy(req: NextRequest) {
+  const response = applyRequestPolicy(req);
+  if (response.status !== 200 || !["GET", "HEAD"].includes(req.method)) {
+    return response;
+  }
+
+  // Single-character routes are alphabet lists. Only the medicine page and its
+  // detailed view need canonicalization; notice-search is an application API.
+  const match = /^\/medicaments\/([^/]{2,})(\/details)?$/.exec(
+    req.nextUrl.pathname,
+  );
+  if (!match) return response;
+
+  let CIS: number | undefined;
+  try {
+    CIS = getNumericIdFromSlug(match[1]);
+  } catch {
+    // Malformed percent encoding should be handled by the route as before.
+    return response;
+  }
+  if (!CIS) return response;
+
+  const canonicalSlug = await getCanonicalMedicineSlug(CIS);
+  if (!canonicalSlug) return response;
+
+  const pathname = `/medicaments/${canonicalSlug}${match[2] ?? ""}`;
+  if (req.nextUrl.pathname === pathname) return response;
+
+  const destination = req.nextUrl.clone();
+  destination.pathname = pathname;
+  const redirect = NextResponse.redirect(destination, 308);
+  for (const header of ["x-request-id", "X-RateLimit-Remaining"]) {
+    const value = response.headers.get(header);
+    if (value !== null) redirect.headers.set(header, value);
+  }
+  return redirect;
 }
