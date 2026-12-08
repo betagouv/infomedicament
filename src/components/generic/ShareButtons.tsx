@@ -33,6 +33,12 @@ const CopiedText = styled.span`
   color: var(--text-default-success);
 `;
 
+// WhatsApp share link (web and app): message with the page name and its URL
+export function getWhatsAppUrl(pageName: string, url: string = ""): string {
+  const text = `${pageName} - Info Médicament : ${url}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 interface ShareButtonsProps extends HTMLAttributes<HTMLDivElement> {
   pageName?: string;
   disabled?: boolean;
@@ -82,6 +88,41 @@ function ShareButtons({
               >
                 Partager par email
               </button>
+            )}
+          </li>
+          <li>
+            {disabled || !pageName ? (
+              <button
+                type="button"
+                disabled
+                className={fr.cx("fr-btn", "fr-icon-whatsapp-line")}
+                aria-label="Partager sur WhatsApp"
+                title="Partager sur WhatsApp"
+              >
+                Partager sur WhatsApp
+              </button>
+            ) : (
+              // Same style as the share buttons: icon only (DSFR WhatsApp icon)
+              <a
+                className={fr.cx("fr-btn", "fr-icon-whatsapp-line")}
+                href={getWhatsAppUrl(pageName)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => {
+                  // The current URL (after navigation, with the anchor) is only known on click
+                  event.preventDefault();
+                  trackEvent("Partage", "WhatsApp");
+                  window.open(
+                    getWhatsAppUrl(pageName, window.location.href),
+                    "_blank",
+                    "noopener,noreferrer",
+                  );
+                }}
+                aria-label="Partager sur WhatsApp - nouvelle fenêtre"
+                title="Partager sur WhatsApp - nouvelle fenêtre"
+              >
+                Partager sur WhatsApp
+              </a>
             )}
           </li>
           <li>
