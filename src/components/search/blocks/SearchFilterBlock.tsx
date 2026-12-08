@@ -32,6 +32,10 @@ const ShowMoreLink = styled.div`
 
 const SearchFilterDesktopContainer = styled.div`
   border-bottom: 2px solid var(--border-open-blue-france);
+  .fr-checkbox-group label {
+    font-size: 0.875rem !important;
+    padding-bottom: 0px;
+  }
 `;
 
 interface SearchFilterBlockProps extends HTMLAttributes<HTMLDivElement> {

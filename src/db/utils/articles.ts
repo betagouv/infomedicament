@@ -10,6 +10,7 @@ import {
   ArticleLinkedEntity,
 } from "@/types/ArticlesTypes";
 import type { RefArticles } from "@/db/types";
+import { getPathologiesFromIndications } from "@/db/utils/indications";
 import { getAtc } from "@/db/utils/atc";
 import { getSubstancesTitles } from "@/db/utils/substances";
 import { VISIBLE_SPECIALITE_AVAILABILITIES } from "@/db/utils/specialiteCatalog";
@@ -116,33 +117,30 @@ export async function getArticlesFromFilters(
 export async function getArticlesFromSearchResults(
   results: SearchResultItem[],
 ): Promise<ArticleCardResume[]> {
-  const articlesFilters: SearchArticlesFilters = {
-    ATCList: [],
-    substancesList: [],
-    specialitesList: [],
-    pathologiesList: [], //Only patho here
-  };
+  const specialites = new Set<string>();
+  const substances = new Set<string>();
+  const atc = new Set<string>();
+  const indications = new Set<number>();
 
   for (const item of results) {
-    if (!articlesFilters.specialitesList.includes(item.specId.trim()))
-      articlesFilters.specialitesList.push(item.specId.trim());
-    for (const subsId of item.subsIds) {
-      if (!articlesFilters.substancesList.includes(subsId.trim()))
-        articlesFilters.substancesList.push(subsId.trim());
-    }
-    //For now the articles are not displayed in the results for the research
-    //So we temporarily remove this test
-    // for (const code of item.pathosIds) {
-    //     if (!articlesFilters.pathologiesList.includes(code))
-    //         articlesFilters.pathologiesList.push(code);
-    // }
+    specialites.add(item.specId.trim());
+    for (const subsId of item.subsIds) substances.add(subsId.trim());
     for (const code of [item.atc1Code, item.atc2Code, item.atc5Code]) {
-      if (code && !articlesFilters.ATCList.includes(code.trim()))
-        articlesFilters.ATCList.push(code.trim());
+      if (code) atc.add(code.trim());
     }
+    for (const indicationId of item.indicationsIds ?? [])
+      indications.add(indicationId);
   }
 
-  return await getArticlesFromFilters(articlesFilters);
+  // The articles are linked to pathologies (codePatho), the results to indications (id)
+  const pathologies = await getPathologiesFromIndications([...indications]);
+
+  return await getArticlesFromFilters({
+    ATCList: [...atc],
+    substancesList: [...substances],
+    specialitesList: [...specialites],
+    pathologiesList: pathologies,
+  });
 }
 
 export async function getArticlesFromATC(

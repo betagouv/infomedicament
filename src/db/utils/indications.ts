@@ -41,6 +41,23 @@ export async function getSpecialitePathologies(CIS: string): Promise<number[]> {
   return codes;
 }
 
+// Pathologies codes (codePatho) of indications, from their ids
+export async function getPathologiesFromIndications(
+  indicationsIds: number[],
+): Promise<number[]> {
+  if (indicationsIds.length === 0) return [];
+  const rows = await db
+    .selectFrom("indications")
+    .select("codePatho")
+    .where("id", "in", indicationsIds)
+    .where("codePatho", "is not", null)
+    .distinct()
+    .execute();
+  return rows
+    .map((row) => row.codePatho)
+    .filter((code): code is number => code != null);
+}
+
 export async function getSpecialitesIndications(
   CIS: string[],
 ): Promise<ShortIndication[]> {

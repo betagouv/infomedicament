@@ -12,10 +12,6 @@ import SearchSortBlock from "./SearchSortBlock";
 const FiltersContainer = styled.div`
   display: flex;
   flex-direction: column;
-  .fr-checkbox-group label {
-    font-size: 0.875rem !important;
-    padding-bottom: 0px;
-  }
   @media (min-width: 48em) {
     flex: 0 0 260px !important;
     width: 260px !important;
@@ -25,9 +21,10 @@ const FiltersContainer = styled.div`
     padding: 0rem 0rem 1rem 0rem;
   }
 `;
-const FiltersTitleContainer = styled.div`
+export const FiltersTitleContainer = styled.div`
   display: inline-flex;
   justify-content: space-between;
+  width: 100%;
   @media (min-width: 48em) {
     border-bottom: 2px solid var(--border-open-blue-france);
     margin-bottom: 1rem;
