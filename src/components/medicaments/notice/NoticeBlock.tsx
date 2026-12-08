@@ -10,6 +10,7 @@ import { DetailedSpecialite } from "@/types/SpecialiteTypes";
 import { Definition } from "@/types/GlossaireTypes";
 import { isCentralisee } from "@/utils/specialites";
 import CentraliseBlock from "../blocks/CentraliseBlock";
+import DocumentSourceBlock from "../blocks/DocumentSourceBlock";
 
 const NoticeBlockContainer = styled.div`
   .notice-highlight {
@@ -53,10 +54,13 @@ function NoticeBlock({
         data-print-subtitle={notice?.dateNotif || undefined}
       >
         {notice ? (
-          <DocumentHtml
-            contentHtml={notice.contentHtml}
-            definitions={definitions}
-          />
+          <>
+            <DocumentSourceBlock url={notice.sourcePdfUrl} />
+            <DocumentHtml
+              contentHtml={notice.contentHtml}
+              definitions={definitions}
+            />
+          </>
         ) : specialite && isCentralisee(specialite) ? (
           <CentraliseBlock />
         ) : null}

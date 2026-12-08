@@ -104,3 +104,25 @@ it("does not replace the current RCP with a slower response for the previous med
   expect(screen.getByText("Second medicine RCP")).not.toBeNull();
   expect(screen.queryByText("First medicine RCP")).toBeNull();
 });
+
+it("shows the recorded source PDF above the extracted RCP", async () => {
+  const url =
+    "https://www.ema.europa.eu/en/documents/product-information/test_fr.pdf";
+  getRCP.mockResolvedValue({
+    codeCIS: 123,
+    contentHtml: "<p>Extracted RCP</p>",
+    sourcePdfUrl: url,
+  });
+  render(<RcpBlock specialite={specialite} />);
+  const link = await screen.findByRole("link", {
+    name: /Consulter le document PDF/,
+  });
+  expect(link.getAttribute("href")).toBe(url);
+  const source = screen.getByRole("complementary", {
+    name: "Source du document",
+  });
+  expect(
+    source.compareDocumentPosition(screen.getByText("Extracted RCP")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});

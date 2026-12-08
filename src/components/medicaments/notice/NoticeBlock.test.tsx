@@ -68,3 +68,36 @@ describe("NoticeBlock", () => {
     );
   });
 });
+
+it("shows the source PDF before the extracted notice when provenance exists", () => {
+  const url =
+    "https://www.ema.europa.eu/en/documents/product-information/test_fr.pdf";
+  render(
+    <NoticeBlock
+      notice={{
+        codeCIS: 123,
+        contentHtml: "<p>Extracted notice</p>",
+        sourcePdfUrl: url,
+      }}
+    />,
+  );
+  const source = screen.getByRole("complementary", {
+    name: "Source du document",
+  });
+  const link = screen.getByRole("link", { name: /Consulter le document PDF/ });
+  expect(link.getAttribute("href")).toBe(url);
+  expect(link.getAttribute("rel")).toContain("noopener");
+  expect(
+    source.compareDocumentPosition(screen.getByText("Extracted notice")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+it("does not show PDF attribution for a notice without recorded provenance", () => {
+  render(
+    <NoticeBlock notice={{ codeCIS: 123, contentHtml: "<p>Notice</p>" }} />,
+  );
+  expect(
+    screen.queryByRole("complementary", { name: "Source du document" }),
+  ).toBeNull();
+});

@@ -10,6 +10,7 @@ import { getRCP } from "@/db/utils/rcp";
 import { isCentralisee } from "@/utils/specialites";
 import { DetailedSpecialite } from "@/types/SpecialiteTypes";
 import CentraliseBlock from "../blocks/CentraliseBlock";
+import DocumentSourceBlock from "../blocks/DocumentSourceBlock";
 import GoTopButton from "@/components/generic/GoTopButton";
 import { formatDateNotif } from "@/utils/notices";
 
@@ -42,6 +43,7 @@ function RcpBlock({ specialite, ...props }: RCPProps) {
               RCP mis à jour le {formattedDateNotif}
             </Badge>
           )}
+          <DocumentSourceBlock url={currentRcp.sourcePdfUrl} />
           <RcpNoticeHtmlContainer
             id="rcpContainer"
             data-print-subtitle={
