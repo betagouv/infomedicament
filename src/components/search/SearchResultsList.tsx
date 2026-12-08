@@ -9,6 +9,7 @@ import SearchFiltersContainer from "./blocks/SearchFiltersContainer";
 import SearchSortBlock from "./blocks/SearchSortBlock";
 import SearchFiltersSubMenu from "./blocks/SearchFiltersSubMenu";
 import { cleanSubstanceName } from "@/utils/substances";
+import { ArticleCardResume } from "@/types/ArticlesTypes";
 
 const SearchResultsListContainer = styled.div`
   & .display-inline {
@@ -42,6 +43,7 @@ interface SearchResultsListProps extends HTMLAttributes<HTMLDivElement> {
   advanced?: boolean;
   resultsList: SearchResultItem[];
   search?: string;
+  articles?: ArticleCardResume[];
 }
 
 // Counts and labels come from results; only selected identities are stored.
@@ -90,6 +92,7 @@ function SearchResultsList({
   advanced = false,
   resultsList,
   search,
+  articles,
 }: SearchResultsListProps) {
   const [sortType, setSortType] = useState<SortType>(
     advanced ? "alphabetic" : "score",
@@ -363,6 +366,7 @@ function SearchResultsList({
             allSubsFilters={allSubsFilters}
             allAtcFilters={allAtcFilters}
             allIndicationsFilters={allIndicationsFilters}
+            articles={articles}
           />
         )}
       </ResultsContainer>

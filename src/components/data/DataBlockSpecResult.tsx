@@ -34,6 +34,13 @@ const ResultLink = styled(Link)`
   }
 `;
 
+// The icons stay on the same line, even with a long medicament name
+const IconsContainer = styled.div`
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-left: 0.5rem;
+`;
+
 const FilterTitle = styled.span`
   color: var(--text-mention-grey);
 `;
@@ -110,7 +117,7 @@ function DataBlockSpecResult({
       <DataBlockSpecResultContainer>
         <ResultLink
           href={`/medicaments/${getSpecSlug(specialite.specId, specialite.specName)}`}
-          className={[fr.cx("fr-px-1w", "fr-py-2w")].join(" ")}
+          className={[fr.cx("fr-p-2w")].join(" ")}
         >
           <span>
             <strong>{prefixName}</strong>
@@ -198,11 +205,13 @@ function DataBlockSpecResult({
               </span>
             )}
           </span>
-          <DataBlockGenericIcons
-            specialite={specialite}
-            isSurveillanceRenforcee={specialite.isSurveillanceRenforcee}
-            withAlerts
-          />
+          <IconsContainer>
+            <DataBlockGenericIcons
+              specialite={specialite}
+              isSurveillanceRenforcee={specialite.isSurveillanceRenforcee}
+              withAlerts
+            />
+          </IconsContainer>
         </ResultLink>
       </DataBlockSpecResultContainer>
     )
