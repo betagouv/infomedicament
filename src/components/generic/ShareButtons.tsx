@@ -1,6 +1,7 @@
 "use client";
 
 import { trackEvent } from "@/services/tracking";
+import posthog from "posthog-js";
 import { fr } from "@codegouvfr/react-dsfr";
 import { HTMLAttributes, useState } from "react";
 import styled, { css } from "styled-components";
@@ -75,6 +76,10 @@ function ShareButtons({
                   const subject = `${pageName} - Info Médicament`;
                   const body = `Voici un lien vers la page ${pageName} sur le site Info Médicament : ${window.location.href}`;
                   trackEvent("Partage", "Email");
+                  posthog.capture("page_shared", {
+                    share_method: "email",
+                    page_name: pageName,
+                  });
                   window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
                 }}
                 aria-label="Partager par email"
@@ -96,6 +101,10 @@ function ShareButtons({
                       setIsCopied(true);
                     });
                   trackEvent("Partage", "Copie");
+                  posthog.capture("page_shared", {
+                    share_method: "copy_link",
+                    page_name: pageName,
+                  });
                 }}
                 aria-label="Copier le lien"
                 title="Copier le lien"

@@ -8,6 +8,15 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 const isDev = process.env.NODE_ENV === "development";
 
+// PostHog reverse proxy: follows the region in NEXT_PUBLIC_POSTHOG_HOST (us or eu)
+const posthogApiHost = new URL(
+  process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+).hostname;
+const posthogAssetHost = posthogApiHost.replace(
+  ".i.posthog.com",
+  "-assets.i.posthog.com",
+);
+
 // Notes on CSP Headers :
 // - script-src, we could use nonce to be extra safe, but probably overkill here
 // - img-src must be updated when we store images on clevercloud
@@ -26,6 +35,7 @@ const cspHeader = `
     upgrade-insecure-requests;
     media-src 'self';
     connect-src 'self' ${process.env.NEXT_PUBLIC_MATOMO_URL} https://sentry.incubateur.net;
+    worker-src 'self' blob:;
     frame-src https://www.youtube.com/;
 `;
 
@@ -69,6 +79,18 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: "/ingest/static/:path*",
+        destination: `https://${posthogAssetHost}/static/:path*`,
+      },
+      {
+        source: "/ingest/array/:path*",
+        destination: `https://${posthogAssetHost}/array/:path*`,
+      },
+      {
+        source: "/ingest/:path*",
+        destination: `https://${posthogApiHost}/:path*`,
+      },
+      {
         source: "/articles/:letter([A-Za-z])",
         destination: "/alpha_lists/articles/:letter",
       },
@@ -107,6 +129,8 @@ const nextConfig = {
       },
     ];
   },
+  // Required to support PostHog trailing slash API requests
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       {

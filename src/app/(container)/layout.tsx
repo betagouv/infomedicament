@@ -7,6 +7,10 @@ import GreetingModal from "@/components/GreetingModal";
 import KeyboardSkipLinks from "@/components/KeyboardSkipLinks";
 import InfoMedicamentHeader from "@/components/InfoMedicamentHeader";
 import { getNoticeRcpLastUpdated } from "@/db/utils/specialities";
+import {
+  ConsentBannerAndConsentManagement,
+  FooterConsentManagementItem,
+} from "@/services/consent";
 export default function ContainerLayout({
   children,
 }: Readonly<{
@@ -14,6 +18,7 @@ export default function ContainerLayout({
 }>) {
   return (
     <GlossaryContextProvider>
+      <ConsentBannerAndConsentManagement />
       <KeyboardSkipLinks />
       <Notice
         title={
@@ -78,6 +83,7 @@ export default function ContainerLayout({
               href: "/statistiques",
             },
           },
+          <FooterConsentManagementItem key="consent" />,
           headerFooterDisplayItem,
           {
             text: "Code source",

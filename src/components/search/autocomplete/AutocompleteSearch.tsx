@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SearchBar } from "@codegouvfr/react-dsfr/SearchBar";
 import useSWR from "swr";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { trackSearchEvent } from "@/services/tracking";
 import {
   AutocompleteSection,
@@ -117,6 +118,10 @@ export function AutocompleteSearchInput({
     setIsOpen(false);
     setActiveIndex(-1);
     trackSearchEvent(option.label);
+    posthog.capture("search_suggestion_selected", {
+      suggestion_type: option.type,
+      query_length: option.label.length,
+    });
     router.push(option.href);
   }
 
@@ -308,6 +313,9 @@ export default function AutocompleteSearch({
 
   const onButtonClick = (search: string) => {
     search && trackSearchEvent(search);
+    if (search) {
+      posthog.capture("search_submitted", { query_length: search.length });
+    }
     if (onSearch) onSearch(search);
     else router.push(`/rechercher?s=${encodeURIComponent(search)}`);
   };

@@ -6,6 +6,7 @@ import styled from "styled-components";
 import { questionsList, questionKeys } from "@/data/pages/notices_anchors";
 import { QuestionAnchors } from "@/types/NoticesAnchors";
 import { trackEvent } from "@/services/tracking";
+import posthog from "posthog-js";
 import Image from "next/image";
 
 const QuestionsBoxContainer = styled.div`
@@ -84,6 +85,9 @@ function QuestionsBox({
   const onClick = (anchorData: QuestionAnchors) => {
     updateCurrentQuestion(anchorData.id);
     trackEvent("Boîte questions", anchorData.tracking);
+    posthog.capture("notice_question_selected", {
+      question_id: anchorData.id,
+    });
   };
 
   return (
