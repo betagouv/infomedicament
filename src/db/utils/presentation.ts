@@ -110,10 +110,16 @@ export async function getPresentations(CIS: string): Promise<Presentation[]> {
   const [prices, approvals] =
     cips.length > 0
       ? await Promise.all([
-          pdbmMySQL
-            .selectFrom("CEPS_Prix")
-            .where("Cip13", "in", cips)
-            .selectAll()
+          db
+            .selectFrom("ceps_prix")
+            .where("cip", "in", cips)
+            .select([
+              "cip",
+              "prix_public_facture",
+              "prix_public_ttc",
+              "honoraire_dispensation",
+              "taux_prise_en_charge",
+            ])
             .execute(),
           pdbmMySQL
             .selectFrom("CNAM_AgreColl")
@@ -123,9 +129,7 @@ export async function getPresentations(CIS: string): Promise<Presentation[]> {
         ])
       : [[], []];
 
-  const priceByCip = new Map(
-    prices.map((price) => [price.Cip13.trim(), price]),
-  );
+  const priceByCip = new Map(prices.map((price) => [price.cip.trim(), price]));
   const approvalByCip = new Map(
     approvals.map((approval) => [approval.Cip13.trim(), approval]),
   );
@@ -148,10 +152,12 @@ export async function getPresentations(CIS: string): Promise<Presentation[]> {
         administrativeStatusDate:
           administrativeStatusDateByCip.get(row.cip) ?? null,
         pricingKnown: price !== undefined,
-        retailPrice: price?.PPF ?? null,
-        priceExcludingDispensingFee: price?.Ppttc ?? null,
-        dispensingFee: price?.HonoDisp ?? null,
-        reimbursementRate: price?.TauxPriseEnCharge ?? null,
+        retailPrice: price ? Number(price.prix_public_facture) : null,
+        priceExcludingDispensingFee: price
+          ? Number(price.prix_public_ttc)
+          : null,
+        dispensingFee: price ? Number(price.honoraire_dispensation) : null,
+        reimbursementRate: price ? `${price.taux_prise_en_charge}%` : null,
         communityApproval: approval
           ? approval.AgreColl === 1
             ? true

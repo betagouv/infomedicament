@@ -6,7 +6,6 @@ export interface PdbmMySQL {
   Composant: SpecComposantTable;
   Subs_Nom: Subs_NomTable;
   Presentation: PresentationTable;
-  CEPS_Prix: CEPSPrixTable;
   CNAM_AgreColl: CNAMAgreCollTable;
   Spec_Delivrance: SpecDelivranceTable;
   DicoDelivrance: DicoDelivranceTable;
@@ -84,14 +83,6 @@ interface PresentationTable {
   PresStatDAte: Date | null;
   codeCIP13: string;
   PresCodeCip: string;
-}
-
-interface CEPSPrixTable {
-  Cip13: string;
-  TauxPriseEnCharge: string;
-  PPF: number;
-  Ppttc: number;
-  HonoDisp: number;
 }
 
 interface CNAMAgreCollTable {
@@ -184,7 +175,6 @@ export type SpecElement = Selectable<SpecElementTable>;
 export type SpecComposant = Selectable<SpecComposantTable>;
 export type SubstanceNom = Selectable<Subs_NomTable>;
 export type PresentationLight = Selectable<PresentationTable>;
-export type PresInfoTarif = Selectable<CEPSPrixTable>;
 export type PresAgreColl = Selectable<CNAMAgreCollTable>;
 export type SpecDelivrance = Selectable<SpecDelivranceTable> &
   Selectable<DicoDelivranceTable>;

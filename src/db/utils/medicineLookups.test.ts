@@ -11,6 +11,7 @@ import { getElements, getElementsList } from "./elements";
 
 const mocks = vi.hoisted(() => ({
   queries: vi.fn(),
+  mysqlQueries: vi.fn(),
   tables: {} as Record<string, Record<string, unknown>[]>,
 }));
 
@@ -18,7 +19,11 @@ const mocks = vi.hoisted(() => ({
 // without simulating the production cache or asserting deduplication.
 vi.mock("@/db/pdbmMySQL", () => ({
   pdbmMySQL: {
-    selectFrom: () => {
+    selectFrom: (table: string) => {
+      mocks.mysqlQueries(table);
+      if (table !== "CNAM_AgreColl") {
+        throw new Error(`Unexpected MySQL presentation query: ${table}`);
+      }
       const query = {
         where: () => query,
         selectAll: () => query,
@@ -78,7 +83,76 @@ vi.mock("@/db", () => ({
 
 beforeEach(() => {
   mocks.queries.mockClear();
+  mocks.mysqlQueries.mockClear();
   mocks.tables = {};
+});
+
+it("uses PostgreSQL CEPS prices as numbers, sorts by price and preserves missing pricing", async () => {
+  mocks.tables.ansm_presentation = ["001", "002", "003", "004"].map((cip) => ({
+    cis: "123",
+    cip,
+    statut: "ACTIVE",
+    statut_commercialisation: "COMMERCIALISEE",
+  }));
+  mocks.tables.ceps_prix = [
+    {
+      cip: "001",
+      prix_public_facture: "10.20",
+      prix_public_ttc: "9.18",
+      honoraire_dispensation: "1.02",
+      taux_prise_en_charge: 65,
+    },
+    {
+      cip: "002",
+      prix_public_facture: "2.18",
+      prix_public_ttc: "1.16",
+      honoraire_dispensation: "1.02",
+      taux_prise_en_charge: 30,
+    },
+    {
+      cip: "004",
+      prix_public_facture: "0.00",
+      prix_public_ttc: "0.00",
+      honoraire_dispensation: "0.00",
+      taux_prise_en_charge: 0,
+    },
+  ];
+
+  const presentations = await getPresentations("123");
+  expect(presentations.map(({ cip13 }) => cip13)).toEqual([
+    "004",
+    "002",
+    "001",
+    "003",
+  ]);
+  expect(presentations[2]).toMatchObject({
+    pricingKnown: true,
+    retailPrice: 10.2,
+    priceExcludingDispensingFee: 9.18,
+    dispensingFee: 1.02,
+    reimbursementRate: "65%",
+  });
+  expect(presentations[0]).toMatchObject({
+    pricingKnown: true,
+    retailPrice: 0,
+    priceExcludingDispensingFee: 0,
+    dispensingFee: 0,
+    reimbursementRate: "0%",
+  });
+  expect(presentations[3]).toMatchObject({
+    pricingKnown: false,
+    retailPrice: null,
+    priceExcludingDispensingFee: null,
+    dispensingFee: null,
+    reimbursementRate: null,
+  });
+  expect(mocks.mysqlQueries).toHaveBeenCalledExactlyOnceWith("CNAM_AgreColl");
+});
+
+it("skips price and approval queries when the medicine has no presentations", async () => {
+  expect(await getPresentations("unknown")).toEqual([]);
+  expect(mocks.queries).toHaveBeenCalledExactlyOnceWith("ansm_presentation");
+  expect(mocks.mysqlQueries).not.toHaveBeenCalled();
 });
 
 describe("generic membership reuse", () => {
