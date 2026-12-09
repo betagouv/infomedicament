@@ -6,12 +6,17 @@ import {
 } from "./generics";
 import { getComposants } from "./composants";
 import { getFicheInfos } from "./ficheInfos";
-import { getPresentationsDetails, getPresentations } from "./presentation";
+import {
+  getFullPresentations,
+  getPresentationsDetails,
+  getPresentations,
+} from "./presentation";
 import { getElements, getElementsList } from "./elements";
 
 const mocks = vi.hoisted(() => ({
   queries: vi.fn(),
   mysqlQueries: vi.fn(),
+  mysqlTables: {} as Record<string, Record<string, unknown>[]>,
   tables: {} as Record<string, Record<string, unknown>[]>,
 }));
 
@@ -21,13 +26,14 @@ vi.mock("@/db/pdbmMySQL", () => ({
   pdbmMySQL: {
     selectFrom: (table: string) => {
       mocks.mysqlQueries(table);
-      if (table !== "CNAM_AgreColl") {
+      if (table !== "CNAM_AgreColl" && table !== "CNAM_Retro") {
         throw new Error(`Unexpected MySQL presentation query: ${table}`);
       }
       const query = {
         where: () => query,
+        select: () => query,
         selectAll: () => query,
-        execute: async () => [],
+        execute: async () => mocks.mysqlTables[table] ?? [],
       };
       return query;
     },
@@ -84,8 +90,41 @@ vi.mock("@/db", () => ({
 beforeEach(() => {
   mocks.queries.mockClear();
   mocks.mysqlQueries.mockClear();
+  mocks.mysqlTables = {};
   mocks.tables = {};
 });
+
+it.each([true, false, null])(
+  "uses ANSM retrocession %s in basic and full presentations without a MySQL fallback",
+  async (retrocession) => {
+    mocks.tables.ansm_presentation = [
+      {
+        cis: "123",
+        cip: "001",
+        statut: "ACTIVE",
+        statut_commercialisation: "COMMERCIALISEE",
+        retrocession,
+      },
+    ];
+    mocks.mysqlTables.CNAM_Retro = [
+      {
+        Cip13: "001",
+        Retro: retrocession ? "Non" : "Oui",
+        ListSus: "Oui",
+        IVG: "Non",
+      },
+    ];
+
+    expect((await getPresentations("123"))[0].retrocessionList).toBe(
+      retrocession,
+    );
+    expect((await getFullPresentations("123"))[0]).toMatchObject({
+      retrocessionList: retrocession,
+      additionalList: true,
+      ivgPricing: false,
+    });
+  },
+);
 
 it("uses PostgreSQL CEPS prices as numbers, sorts by price and preserves missing pricing", async () => {
   mocks.tables.ansm_presentation = ["001", "002", "003", "004"].map((cip) => ({

@@ -167,7 +167,7 @@ export async function getPresentations(CIS: string): Promise<Presentation[]> {
           : null,
         communityApprovalDate: approval?.DateJO ?? null,
         additionalList: null,
-        retrocessionList: null,
+        retrocessionList: row.retrocession,
         ivgPricing: null,
       };
     })
@@ -296,7 +296,7 @@ export async function getFullPresentations(
           pdbmMySQL
             .selectFrom("CNAM_Retro")
             .where("Cip13", "in", cips)
-            .selectAll()
+            .select(["Cip13", "ListSus", "IVG"])
             .execute(),
         ])
       : [[], []];
@@ -312,7 +312,6 @@ export async function getFullPresentations(
         (detail) => detail.codecip13.trim() === presentation.cip13,
       ),
       additionalList: mapYesNo(retro?.ListSus),
-      retrocessionList: mapYesNo(retro?.Retro),
       ivgPricing: mapYesNo(retro?.IVG),
     };
   });

@@ -165,7 +165,6 @@ interface CNAMRetroTable {
   SpecId: string;
   Cip13: string;
   ListSus: string;
-  Retro: string;
   RbtNico: string;
   IVG: string;
 }
