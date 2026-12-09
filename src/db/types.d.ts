@@ -10,6 +10,7 @@ export interface Database {
   search_synonyms: SearchSynonymsTable;
   rcp: RcpTable;
   notices: NoticeTable;
+  centralised_document_sources: CentralisedDocumentSourceTable;
   pipeline_run: PipelineRunTable;
   resume_indications: ResumeIndicationsTable;
   resume_substances: ResumeSubstancesTable;
@@ -74,6 +75,15 @@ export interface Database {
   ansm_specialite_groupe_generique: AnsmSpecialiteGroupeGeneriqueTable;
   ansm_excipient_effet_notoire: AnsmExcipientEffetNotoireTable;
   ansm_specialite_excipient_effet_notoire: AnsmSpecialiteExcipientEffetNotoireTable;
+}
+
+interface CentralisedDocumentSourceTable {
+  cis: number;
+  document_type: "notice" | "rcp";
+  ema_url: string;
+  pdf_sha256: string;
+  s3_key: string;
+  extracted_at: Date;
 }
 
 interface PipelineRunTable {

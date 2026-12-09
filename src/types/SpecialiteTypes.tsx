@@ -110,6 +110,7 @@ export type NoticeBlockType =
   | "composition";
 
 export type RcpData = {
+  sourcePdfUrl?: string | null;
   codeCIS: number;
   title?: string;
   dateNotif?: string;
@@ -117,6 +118,7 @@ export type RcpData = {
 };
 
 export type NoticeData = {
+  sourcePdfUrl?: string | null;
   codeCIS: number;
   title?: string;
   // Displayed date, e.g. "Notice mise à jour le 25/08/2025"
