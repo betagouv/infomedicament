@@ -6,11 +6,17 @@ import {
 } from "./generics";
 import { getComposants } from "./composants";
 import { getFicheInfos } from "./ficheInfos";
-import { getPresentationsDetails, getPresentations } from "./presentation";
+import {
+  getFullPresentations,
+  getPresentationsDetails,
+  getPresentations,
+} from "./presentation";
 import { getElements, getElementsList } from "./elements";
 
 const mocks = vi.hoisted(() => ({
   queries: vi.fn(),
+  mysqlQueries: vi.fn(),
+  mysqlTables: {} as Record<string, Record<string, unknown>[]>,
   tables: {} as Record<string, Record<string, unknown>[]>,
 }));
 
@@ -18,11 +24,16 @@ const mocks = vi.hoisted(() => ({
 // without simulating the production cache or asserting deduplication.
 vi.mock("@/db/pdbmMySQL", () => ({
   pdbmMySQL: {
-    selectFrom: () => {
+    selectFrom: (table: string) => {
+      mocks.mysqlQueries(table);
+      if (table !== "CNAM_AgreColl" && table !== "CNAM_Retro") {
+        throw new Error(`Unexpected MySQL presentation query: ${table}`);
+      }
       const query = {
         where: () => query,
+        select: () => query,
         selectAll: () => query,
-        execute: async () => [],
+        execute: async () => mocks.mysqlTables[table] ?? [],
       };
       return query;
     },
@@ -78,7 +89,109 @@ vi.mock("@/db", () => ({
 
 beforeEach(() => {
   mocks.queries.mockClear();
+  mocks.mysqlQueries.mockClear();
+  mocks.mysqlTables = {};
   mocks.tables = {};
+});
+
+it.each([true, false, null])(
+  "uses ANSM retrocession %s in basic and full presentations without a MySQL fallback",
+  async (retrocession) => {
+    mocks.tables.ansm_presentation = [
+      {
+        cis: "123",
+        cip: "001",
+        statut: "ACTIVE",
+        statut_commercialisation: "COMMERCIALISEE",
+        retrocession,
+      },
+    ];
+    mocks.mysqlTables.CNAM_Retro = [
+      {
+        Cip13: "001",
+        Retro: retrocession ? "Non" : "Oui",
+        ListSus: "Oui",
+        IVG: "Non",
+      },
+    ];
+
+    expect((await getPresentations("123"))[0].retrocessionList).toBe(
+      retrocession,
+    );
+    expect((await getFullPresentations("123"))[0]).toMatchObject({
+      retrocessionList: retrocession,
+      additionalList: true,
+      ivgPricing: false,
+    });
+  },
+);
+
+it("uses PostgreSQL CEPS prices as numbers, sorts by price and preserves missing pricing", async () => {
+  mocks.tables.ansm_presentation = ["001", "002", "003", "004"].map((cip) => ({
+    cis: "123",
+    cip,
+    statut: "ACTIVE",
+    statut_commercialisation: "COMMERCIALISEE",
+  }));
+  mocks.tables.ceps_prix = [
+    {
+      cip: "001",
+      prix_public_facture: "10.20",
+      prix_public_ttc: "9.18",
+      honoraire_dispensation: "1.02",
+      taux_prise_en_charge: 65,
+    },
+    {
+      cip: "002",
+      prix_public_facture: "2.18",
+      prix_public_ttc: "1.16",
+      honoraire_dispensation: "1.02",
+      taux_prise_en_charge: 30,
+    },
+    {
+      cip: "004",
+      prix_public_facture: "0.00",
+      prix_public_ttc: "0.00",
+      honoraire_dispensation: "0.00",
+      taux_prise_en_charge: 0,
+    },
+  ];
+
+  const presentations = await getPresentations("123");
+  expect(presentations.map(({ cip13 }) => cip13)).toEqual([
+    "004",
+    "002",
+    "001",
+    "003",
+  ]);
+  expect(presentations[2]).toMatchObject({
+    pricingKnown: true,
+    retailPrice: 10.2,
+    priceExcludingDispensingFee: 9.18,
+    dispensingFee: 1.02,
+    reimbursementRate: "65%",
+  });
+  expect(presentations[0]).toMatchObject({
+    pricingKnown: true,
+    retailPrice: 0,
+    priceExcludingDispensingFee: 0,
+    dispensingFee: 0,
+    reimbursementRate: "0%",
+  });
+  expect(presentations[3]).toMatchObject({
+    pricingKnown: false,
+    retailPrice: null,
+    priceExcludingDispensingFee: null,
+    dispensingFee: null,
+    reimbursementRate: null,
+  });
+  expect(mocks.mysqlQueries).toHaveBeenCalledExactlyOnceWith("CNAM_AgreColl");
+});
+
+it("skips price and approval queries when the medicine has no presentations", async () => {
+  expect(await getPresentations("unknown")).toEqual([]);
+  expect(mocks.queries).toHaveBeenCalledExactlyOnceWith("ansm_presentation");
+  expect(mocks.mysqlQueries).not.toHaveBeenCalled();
 });
 
 describe("generic membership reuse", () => {
