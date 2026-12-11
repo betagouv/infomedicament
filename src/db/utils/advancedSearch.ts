@@ -6,7 +6,6 @@ import type { SearchFilter, SearchResultItem } from "@/types/SearchTypes";
 import type { ResumeSpecialite } from "@/types/SpecialiteTypes";
 import {
   type AdvancedSearchCriteria,
-  type MatchMode,
   MAX_ADVANCED_SEARCH_RESULTS,
   ADVANCED_PAGE_SIZE,
   hasAdvancedSearchCriteria,
@@ -43,13 +42,9 @@ function normalized(column: string) {
 }
 
 // Bind patterns as values, and escape LIKE wildcards so user text stays literal.
-function textMatches(
-  column: string,
-  value: string,
-  mode: MatchMode = "contains",
-) {
+function textMatches(column: string, value: string) {
   const escaped = normalizeString(value).replace(/[\\%_]/g, "\\$&");
-  return sql<boolean>`${normalized(column)} like ${`${mode === "contains" ? "%" : ""}${escaped}%`}`;
+  return sql<boolean>`${normalized(column)} like ${`%${escaped}%`}`;
 }
 
 export function advancedSearchQuery(
@@ -86,22 +81,16 @@ export function advancedSearchQuery(
       sql<boolean>`s.cis in (select unnest(i."CIS") from indications i where i.id::text = any(${options.indications}::text[]))`,
     );
   if (criteria.specialty)
-    query = query.where(
-      textMatches(
-        "s.denomination",
-        criteria.specialty,
-        criteria.specialtyMatch,
-      ),
-    );
+    query = query.where(textMatches("s.denomination", criteria.specialty));
   if (criteria.substance)
     query = query.where(sql<boolean>`exists (
     select 1 from ansm_composant c where c.cis = s.cis and
-    ${textMatches("c.substance", criteria.substance, criteria.substanceMatch)}
+    ${textMatches("c.substance", criteria.substance)}
   )`);
   if (criteria.holder)
     query = query.where(sql<boolean>`exists (
     select 1 from ansm_specialite_titulaire t where t.cis = s.cis and
-    (${textMatches("t.raison_sociale", criteria.holder, criteria.holderMatch)} or ${textMatches("t.raison_sociale_longue", criteria.holder, criteria.holderMatch)})
+    (${textMatches("t.raison_sociale", criteria.holder)} or ${textMatches("t.raison_sociale_longue", criteria.holder)})
   )`);
   if (criteria.authorizationStatus)
     query = query.where(
