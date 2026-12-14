@@ -6,6 +6,7 @@ import { StockStatusID } from "@/types/StockTypes";
 import { Selectable } from "kysely";
 
 export interface Database {
+  ceps_prix: CepsPrixTable;
   search_index: SearchIndexTable;
   search_synonyms: SearchSynonymsTable;
   rcp: RcpTable;
@@ -75,6 +76,19 @@ export interface Database {
   ansm_specialite_groupe_generique: AnsmSpecialiteGroupeGeneriqueTable;
   ansm_excipient_effet_notoire: AnsmExcipientEffetNotoireTable;
   ansm_specialite_excipient_effet_notoire: AnsmSpecialiteExcipientEffetNotoireTable;
+}
+
+interface CepsPrixTable {
+  cip: string;
+  // PostgreSQL numeric columns are returned as strings by pg.
+  prix_fabricant_ht: string;
+  prix_grossiste_ht: string | null;
+  prix_public_ttc: string;
+  prix_public_facture: string;
+  tarif_forfaitaire_responsabilite: string | null;
+  taux_prise_en_charge: number;
+  taux_participation: number;
+  honoraire_dispensation: string;
 }
 
 interface CentralisedDocumentSourceTable {
