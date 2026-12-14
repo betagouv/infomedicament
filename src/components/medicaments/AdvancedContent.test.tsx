@@ -117,6 +117,6 @@ it("waits for an anchor in asynchronously loaded RCP HTML", async () => {
   expect(scrollIntoView).not.toHaveBeenCalled();
   const anchor = document.createElement("h3");
   anchor.id = "RcpPosoAdmin";
-  document.getElementById("rcp-denomiation")!.appendChild(anchor);
+  document.getElementById("rcp")!.appendChild(anchor);
   await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
 });

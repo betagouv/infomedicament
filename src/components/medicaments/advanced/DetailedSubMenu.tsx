@@ -195,7 +195,7 @@ const documentHASMenu: SubMenuType[] = [
 // Anchors of the three parts of the detailed page (top-level menu items)
 const subMenuAnchors: Record<DetailsNoticePartsEnum, string> = {
   [DetailsNoticePartsEnum.INFORMATIONS_GENERALES]: "informations-generales",
-  [DetailsNoticePartsEnum.RCP]: "rcp-denomiation",
+  [DetailsNoticePartsEnum.RCP]: "rcp",
   [DetailsNoticePartsEnum.HAS]: "document-has",
 };
 
@@ -210,7 +210,7 @@ function hasAnchor(subMenuList: SubMenuType[], anchor: string): boolean {
 /**
  * Finds the detailed page part matching a URL hash, so that links to
  * /medicaments/[slug]/details#anchor open the right part of the menu:
- * a part ("#rcp-denomiation") or a section of a part ("#informations-marr").
+ * a part ("#rcp") or a section of a part ("#informations-marr").
  */
 export function getAnchorMenuFromHash(hash: string): AnchorMenu | undefined {
   const anchor = decodeURIComponent(hash.replace(/^#/, ""));
