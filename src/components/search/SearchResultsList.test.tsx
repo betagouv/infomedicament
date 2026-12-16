@@ -272,9 +272,9 @@ it("renders medicine statuses as text tags on a single enlarged card link", () =
     "Arrêt de commercialisation",
     "Surveillance renforcée",
     "Alerte de sécurité",
-    "AIP – Autorisation d’importation parallèle",
+    "Autorisation d'importation parallèle",
     "Plan de prévention grossesse",
-    "Contre-indication pédiatrique selon l’âge",
+    "Contre-indication pédiatrique",
   ]);
 });
 

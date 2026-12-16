@@ -158,7 +158,7 @@ it("shows medicine tags alongside the detailed warnings", () => {
     Array.from(container.querySelectorAll(".fr-tag"), (tag) => tag.textContent),
   ).toEqual([
     "Arrêt de commercialisation à venir",
-    "Mention de contre-indication pendant la grossesse",
+    "Mention contre-indication grossesse",
   ]);
   expect(container.querySelectorAll(".fr-alert")).toHaveLength(2);
 });
