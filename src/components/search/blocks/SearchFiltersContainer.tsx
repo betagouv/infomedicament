@@ -28,10 +28,7 @@ const FiltersContainer = styled.div`
 const FiltersTitleContainer = styled.div`
   display: inline-flex;
   justify-content: space-between;
-  @media (min-width: 48em) {
-    border-bottom: 2px solid var(--border-open-blue-france);
-    margin-bottom: 1rem;
-  }
+  align-items: baseline;
 `;
 
 interface SearchFiltersContainerProps extends HTMLAttributes<HTMLDivElement> {

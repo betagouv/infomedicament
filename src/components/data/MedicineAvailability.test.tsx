@@ -144,3 +144,21 @@ it("distinguishes an already authorized medicine from one with unknown authoriza
     "Ce médicament dispose d'une autorisation, mais n'est pas disponible actuellement.",
   );
 });
+
+it("shows medicine tags alongside the detailed warnings", () => {
+  const { container } = render(
+    <MedicamentContentHeaderBlock
+      specialite={{ ...specialite, marketingStatus: "stopping" }}
+      pregnancyPlanAlert={undefined}
+      isPregnancyMentionAlert
+      pediatrics={undefined}
+    />,
+  );
+  expect(
+    Array.from(container.querySelectorAll(".fr-tag"), (tag) => tag.textContent),
+  ).toEqual([
+    "Arrêt de commercialisation à venir",
+    "Mention de contre-indication pendant la grossesse",
+  ]);
+  expect(container.querySelectorAll(".fr-alert")).toHaveLength(2);
+});

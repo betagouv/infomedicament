@@ -87,8 +87,9 @@ const LoadingResult = styled.div`
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  padding: 1rem 0.5rem;
-  border-bottom: 2px solid var(--border-open-blue-france);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-default-grey);
 `;
 
 const ResultText = styled.div`
@@ -118,9 +119,7 @@ export default function SearchResultsLoading({ search }: { search?: string }) {
       </LoadingCount>
       <ResultsLayout>
         <LoadingFilters aria-hidden="true">
-          <FilterTitle>
-            <span className="fr-icon--custom-filters" /> Filtres
-          </FilterTitle>
+          <FilterTitle>Filtres</FilterTitle>
           {["Substance active", "Classe de médicament", "Indication"].map(
             (label) => (
               <FilterGroup key={label}>
@@ -136,9 +135,7 @@ export default function SearchResultsLoading({ search }: { search?: string }) {
           )}
         </LoadingFilters>
         <ResultsColumn>
-          <MobileFilters aria-hidden="true">
-            <span className="fr-icon--custom-filters" /> Filtres
-          </MobileFilters>
+          <MobileFilters aria-hidden="true">Filtres</MobileFilters>
           <LoadingSort aria-hidden="true">
             Trier par <SkeletonLine width="13rem" height="0.875rem" />
           </LoadingSort>

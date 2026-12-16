@@ -1,5 +1,6 @@
 "use client";
 
+import MedicineTags from "@/components/data/MedicineTags";
 import ContentContainer from "@/components/generic/ContentContainer";
 import { fr } from "@codegouvfr/react-dsfr";
 import { HTMLAttributes } from "react";
@@ -44,6 +45,16 @@ function MedicamentContentHeaderBlock({
 
   return (
     <div {...props}>
+      {specialite && (
+        <MedicineTags
+          className={fr.cx("fr-mb-2w")}
+          specialite={specialite}
+          isSurveillanceRenforcee={ficheInfos?.isSurveillanceRenforcee}
+          isAlertPregnancyPlan={!!pregnancyPlanAlert}
+          isAlertPregnancyMention={isPregnancyMentionAlert}
+          isAlertPediatricContraindication={!!pediatrics?.contraindication}
+        />
+      )}
       {pregnancyPlanAlert && (
         <ContentContainer whiteContainer className={fr.cx("fr-mb-2w")}>
           <Alert
