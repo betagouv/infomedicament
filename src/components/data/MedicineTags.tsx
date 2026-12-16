@@ -38,8 +38,7 @@ export default function MedicineTags({
   }
   if (isSurveillanceRenforcee) labels.push("Surveillance renforcée");
   if (isAlerteSecurite(specialite)) labels.push("Alerte de sécurité");
-  if (isAIP(specialite))
-    labels.push("Autorisation d'importation parallèle");
+  if (isAIP(specialite)) labels.push("Autorisation d'importation parallèle");
   if (isAlertPregnancyPlan) labels.push("Plan de prévention grossesse");
   else if (isAlertPregnancyMention)
     labels.push("Mention contre-indication grossesse");
