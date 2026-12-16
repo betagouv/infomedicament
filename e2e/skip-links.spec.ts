@@ -28,10 +28,16 @@ for (const path of [
     page,
   }) => {
     await page.goto(path);
-    // Wait for the route-dependent header search and client form to hydrate.
+    const headerSearch = page.locator("#fr-header-search-input");
+    await expect(headerSearch).toBeVisible();
+    await expect(page.locator("#search")).toHaveCount(
+      path === "/a-propos" ? 0 : 1,
+    );
     const input = path.includes("advanced=1")
       ? page.getByRole("textbox", { name: "Nom de la spécialité", exact: true })
-      : page.getByRole("combobox");
+      : path === "/a-propos"
+        ? headerSearch
+        : page.getByRole("main").getByRole("combobox");
     await expect(input).toBeEnabled();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -49,6 +55,11 @@ test("the search shortcut opens the mobile header search and focuses its field",
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/a-propos");
   await expect(page.locator("#fr-header-search-button")).toBeVisible();
+  await expect(page.locator("#fr-header-search-input")).toBeEnabled();
+  await expect(page.locator("#fr-header-search-modal")).toHaveAttribute(
+    "data-fr-js-modal",
+    "true",
+  );
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
