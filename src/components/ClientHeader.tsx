@@ -1,10 +1,8 @@
 "use client";
 
 import { Header } from "@codegouvfr/react-dsfr/Header";
-import Image from "next/image";
 import { AutocompleteSearchInput } from "@/components/search/autocomplete/AutocompleteSearch";
 import { useRouter } from "next/navigation";
-import { useIsDark } from "@codegouvfr/react-dsfr/useIsDark";
 import { useTracking } from "@/services/tracking";
 import { cx } from "@codegouvfr/react-dsfr/tools/cx";
 import { getAtcSlug } from "@/utils/atc";
@@ -17,7 +15,6 @@ export default function ClientHeader({
   searchInitial?: string;
 }) {
   const router = useRouter();
-  const { isDark } = useIsDark();
   useTracking();
 
   return (
@@ -33,15 +30,7 @@ export default function ClientHeader({
         href: "/",
         title: "Accueil",
       }}
-      serviceTitle={
-        <Image
-          src={isDark ? "/img/logo_white.svg" : "/img/logo.svg"}
-          alt="Info Médicament"
-          width={285}
-          height={33}
-          style={{ maxWidth: "100%", height: "auto" }}
-        />
-      }
+      serviceTitle="Info Médicament"
       serviceTagline="La référence officielle sur les données des médicaments"
       quickAccessItems={[
         {
