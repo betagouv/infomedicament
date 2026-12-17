@@ -27,7 +27,6 @@ const PlusSign = styled.span`
   font-size: 1.5rem;
   font-weight: bold;
   flex-shrink: 0;
-  color: var(--text-action-high-blue-france);
   @media (max-width: 48em) {
     text-align: center;
   }

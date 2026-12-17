@@ -144,9 +144,7 @@ function SearchFiltersSubMenu({
           <span>
             <span
               aria-hidden="true"
-              className={["fr-icon--custom-filters", fr.cx("fr-mr-1w")].join(
-                " ",
-              )}
+              className={fr.cx("fr-mr-1w")}
             />
             Filtres
             {selectedFiltersCount > 0 && <span> ({selectedFiltersCount})</span>}
