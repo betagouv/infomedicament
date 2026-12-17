@@ -29,6 +29,10 @@ export default function GlossaryContextProvider({
     },
     [],
   );
+  const onNavigate = useCallback(() => {
+    // Let navigation manage focus instead of returning to the previous term.
+    triggerRef.current = null;
+  }, []);
   const onClose = useCallback(() => {
     // Keep the last content mounted while DSFR fades the dialog out.
     if (triggerRef.current?.isConnected) triggerRef.current.focus();
@@ -39,7 +43,11 @@ export default function GlossaryContextProvider({
   return (
     <GlossaryContext.Provider value={value}>
       {children}
-      <DefinitionModal selection={selection} onClose={onClose} />
+      <DefinitionModal
+        selection={selection}
+        onClose={onClose}
+        onNavigate={onNavigate}
+      />
     </GlossaryContext.Provider>
   );
 }
