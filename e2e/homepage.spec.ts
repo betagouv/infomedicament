@@ -49,3 +49,21 @@ test("searching a medicament from autocomplete opens its detail page", async ({
   ).toBeVisible();
   await expect(page.getByText("Notice complète")).toBeVisible();
 });
+
+test("the header can start a search from home and refine it on the results page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("banner").getByRole("combobox");
+  for (const term of ["doliprane", "doliprane 500"]) {
+    await search.fill(term);
+    await search.press("Enter");
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/rechercher" && url.searchParams.get("s") === term,
+    );
+    await expect(page.getByRole("main").getByRole("combobox")).toHaveValue(
+      term,
+    );
+  }
+});

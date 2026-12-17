@@ -6,6 +6,11 @@ import WithDefinition from "./WithDefinition";
 import DocumentHtml from "@/components/medicaments/DocumentHtml";
 import { prepareGlossaryHtml } from "@/utils/glossaryHtml";
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => window.location.pathname,
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
 const first = {
   nom: "Excipient",
   definition: "<p>First definition</p>",
@@ -23,6 +28,10 @@ beforeEach(() => {
   openedContent.mockClear();
   vi.stubGlobal("dsfr", (element: HTMLElement) => ({
     modal: {
+      conceal: () => {
+        element.removeAttribute("open");
+        element.dispatchEvent(new Event("dsfr.conceal"));
+      },
       disclose: () => {
         openedContent(element.textContent);
         element.setAttribute("open", "");
@@ -126,3 +135,48 @@ it("retains the title and content throughout the closing animation", async () =>
   expect(dialog.textContent).toContain("First definition");
   expect(openedContent).toHaveBeenCalledTimes(1);
 });
+
+it.each(["popstate", "hashchange", "pagehide"])(
+  "closes on %s without restoring focus to the old term",
+  async (event) => {
+    render(
+      <GlossaryContextProvider>
+        <WithDefinition definition={first} word="term" />
+      </GlossaryContextProvider>,
+    );
+    const trigger = screen.getByRole("button", { name: "term" });
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog")).toBeDefined();
+    fireEvent(window, new Event(event));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(document.activeElement).not.toBe(trigger);
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog")).toBeDefined();
+  },
+);
+
+it.each(["/medicaments/another", "?view=details"])(
+  "closes when the Next.js route changes to %s without a browser event",
+  (url) => {
+    const original = window.location.href;
+    const tree = () => (
+      <GlossaryContextProvider>
+        <WithDefinition definition={first} word="term" />
+      </GlossaryContextProvider>
+    );
+    const { rerender } = render(tree());
+    fireEvent.click(screen.getByRole("button", { name: "term" }));
+    rerender(tree());
+    expect(screen.getByRole("dialog")).toBeDefined();
+    try {
+      window.history.replaceState(null, "", url);
+      rerender(tree());
+      expect(screen.queryByRole("dialog")).toBeNull();
+    } finally {
+      window.history.replaceState(null, "", original);
+    }
+  },
+);

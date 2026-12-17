@@ -244,3 +244,54 @@ it("resets both the displayed results and active pagination for equal-length rep
     screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current"),
   ).toBe("true");
 });
+
+it("renders medicine statuses as text tags on a single enlarged card link", () => {
+  const { container } = render(
+    <SearchResultsList
+      resultsList={[
+        {
+          ...result(1),
+          ProcId: "IMPORTATION_PARALLELE",
+          StatutBdm: 3,
+          marketingStatus: "stopped",
+          isSurveillanceRenforcee: true,
+          isAlertPregnancyPlan: true,
+          isAlertPregnancyMention: true,
+          isAlertPediatricContraindication: true,
+        },
+      ]}
+    />,
+  );
+  const card = container.querySelector(".fr-card.fr-enlarge-link")!;
+  expect(card.querySelector("a")?.getAttribute("href")).toBe(
+    "/medicaments/test-1-comprime-1",
+  );
+  expect(
+    Array.from(card.querySelectorAll(".fr-tag"), (tag) => tag.textContent),
+  ).toEqual([
+    "Arrêt de commercialisation",
+    "Surveillance renforcée",
+    "Alerte de sécurité",
+    "Autorisation d'importation parallèle",
+    "Plan de prévention grossesse",
+    "Contre-indication pédiatrique",
+  ]);
+});
+
+it("starts categories expanded and lets users collapse each independently", () => {
+  render(
+    <SearchResultsList
+      resultsList={[{ ...result(1), atc1Code: "A", atc1Label: "Classe A" }]}
+    />,
+  );
+  const substance = screen.getByRole("button", { name: "Substance active" });
+  const drugClass = screen.getByRole("button", {
+    name: "Classe de médicament",
+  });
+  expect(substance.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(substance);
+  expect(substance.getAttribute("aria-expanded")).toBe("false");
+  expect(drugClass.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(substance);
+  expect(substance.getAttribute("aria-expanded")).toBe("true");
+});

@@ -3,16 +3,20 @@
 import { SkipLinks } from "@codegouvfr/react-dsfr/SkipLinks";
 import type { MouseEvent } from "react";
 
+const headerSearchId = "fr-header-search-input";
+
 export default function KeyboardSkipLinks() {
   function focusSearch(event: MouseEvent<HTMLDivElement>) {
     if (
       !(event.target instanceof Element) ||
-      !event.target.closest('a[href="#search"]')
+      !event.target.closest(`a[href="#${headerSearchId}"]`)
     ) {
       return;
     }
 
-    const target = document.getElementById("search");
+    const target =
+      document.getElementById("search") ??
+      document.getElementById(headerSearchId);
     const input =
       target instanceof HTMLInputElement
         ? target
@@ -39,7 +43,7 @@ export default function KeyboardSkipLinks() {
       <SkipLinks
         links={[
           { label: "Accéder au contenu", anchor: "#main-content" },
-          { label: "Accéder à la recherche", anchor: "#search" },
+          { label: "Accéder à la recherche", anchor: `#${headerSearchId}` },
         ]}
       />
     </div>

@@ -25,11 +25,7 @@ function SearchFiltersTitle({
 
   return (
     <TitleContainer {...props}>
-      <Title className={fr.cx("fr-h6")}>
-        <span
-          aria-hidden="true"
-          className={["fr-icon--custom-filters", fr.cx("fr-mr-1w")].join(" ")}
-        />
+      <Title className={fr.cx("fr-h6", "fr-mb-2w")}>
         Filtres
         {filtersCount > 0 && <span>{` (${filtersCount})`}</span>}
       </Title>

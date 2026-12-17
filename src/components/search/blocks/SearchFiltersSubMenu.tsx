@@ -12,38 +12,6 @@ const SubMenuContainer = styled.div<{
   $isOpen: boolean;
   $isDark: boolean;
 }>`
-  .fr-accordion__btn {
-    ${(props) =>
-      !props.$isDark &&
-      css`
-        color: var(--text-title-grey);
-        background: none;
-      `}
-    font-weight: 700;
-    padding: 1rem;
-  }
-  .fr-accordion:before {
-    box-shadow:
-      inset 0 0px,
-      0 1px 0 0 var(--border-default-grey);
-  }
-  .fr-accordion .fr-collapse--expanded {
-    padding-top: 0px;
-    padding-bottom: 0px;
-    margin-top: 0.5rem;
-  }
-  .fr-accordion .fr-fieldset {
-    margin: 0 0rem 1rem;
-  }
-  .fr-accordion .search-filter-cb-container > .fr-checkbox-group {
-    margin: 0 0.75rem 1rem;
-  }
-  .fr-accordion__btn:after {
-    width: 20px;
-    height: 20px;
-    background-color: var(--text-action-high-blue-france);
-  }
-
   ${(props) =>
     props.$isOpen &&
     css`
@@ -142,12 +110,6 @@ function SearchFiltersSubMenu({
           priority="tertiary no outline"
         >
           <span>
-            <span
-              aria-hidden="true"
-              className={["fr-icon--custom-filters", fr.cx("fr-mr-1w")].join(
-                " ",
-              )}
-            />
             Filtres
             {selectedFiltersCount > 0 && <span> ({selectedFiltersCount})</span>}
           </span>

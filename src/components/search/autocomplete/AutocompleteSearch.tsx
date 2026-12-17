@@ -153,7 +153,7 @@ export function AutocompleteSearchInput({
   const listboxId = `${id}-listbox`;
 
   return (
-    <div id="search" style={{ position: "relative", width: "100%" }}>
+    <div style={{ position: "relative", width: "100%" }}>
       <input
         id={id}
         role={disableSuggestions ? undefined : "combobox"}
@@ -315,6 +315,7 @@ export default function AutocompleteSearch({
   return (
     <>
       <SearchBar
+        id="search"
         allowEmptySearch={allowEmptySearch}
         label={"Que cherchez-vous ?"}
         onButtonClick={(search: string) => onButtonClick(search)}

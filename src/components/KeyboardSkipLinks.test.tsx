@@ -42,9 +42,7 @@ it("opens the mobile header search before focusing its field", () => {
         Ouvrir la recherche
       </button>
       <div className="fr-header__search">
-        <div id="search">
-          <input aria-label="Recherche" />
-        </div>
+        <input id="fr-header-search-input" aria-label="Recherche" />
       </div>
     </>,
   );

@@ -1,11 +1,11 @@
 "use client";
 
 import { HTMLAttributes } from "react";
-import Link from "next/link";
+import Card from "@codegouvfr/react-dsfr/Card";
 import { fr } from "@codegouvfr/react-dsfr";
 import styled from "styled-components";
 import Badge from "@codegouvfr/react-dsfr/Badge";
-import dynamic from "next/dynamic";
+import MedicineTags from "./MedicineTags";
 
 import { formatSpecName } from "@/displayUtils";
 import {
@@ -15,23 +15,8 @@ import {
 } from "@/types/SearchTypes";
 import { getSpecSlug } from "@/utils/specialites";
 
-// DSFR tooltips mutate their DOM; mount them after hydration of server-paged results.
-const DataBlockGenericIcons = dynamic(() => import("./DataBlockGenericIcons"), {
-  ssr: false,
-});
-
-const DataBlockSpecResultContainer = styled.div`
-  border-bottom: 2px solid var(--border-open-blue-france);
-`;
-
-const ResultLink = styled(Link)`
-  background-image: none;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  &:hover {
-    background-color: var(--background-alt-grey);
-  }
+const ResultDetail = styled.span`
+  display: block;
 `;
 
 const FilterTitle = styled.span`
@@ -68,16 +53,6 @@ function DataBlockSpecResult({
   atcsFilters,
   indicationsFilters,
 }: DataBlockSpecResultProps) {
-  const indexGroupName = specialite.specName.indexOf(specialite.groupName);
-  const prefixName = formatSpecName(
-    indexGroupName === 0 ? specialite.groupName : specialite.specName,
-  );
-  const suffixName =
-    indexGroupName === 0
-      ? formatSpecName(
-          specialite.specName.substring(specialite.groupName.length),
-        )
-      : "";
   // Substance filters are identified by the substances ids of the medicament
   const subsNames = subsFilters.some(
     (filter) => filter.id === specialite.subsIds.join(),
@@ -107,104 +82,119 @@ function DataBlockSpecResult({
 
   return (
     specialite.specName && (
-      <DataBlockSpecResultContainer>
-        <ResultLink
-          href={`/medicaments/${getSpecSlug(specialite.specId, specialite.specName)}`}
-          className={[fr.cx("fr-px-1w", "fr-py-2w")].join(" ")}
-        >
-          <span>
-            <strong>{prefixName}</strong>
-            {suffixName}
-            {specialite.isHistorical && (
-              <span className={fr.cx("fr-text--sm")}>
-                <br />
-                Spécialité historique · Anciennement disponible sur le RSP
-              </span>
-            )}
-            {specialite.advancedDetails && (
-              <AdvancedDetails className={fr.cx("fr-text--sm")}>
-                <Badge as="span" small noIcon>
+      <Card
+        className={fr.cx("fr-mb-2w")}
+        classes={{ end: fr.cx("fr-mt-1w", "fr-pt-0") }}
+        style={{ height: "auto" }}
+        size="small"
+        titleAs="h2"
+        title={formatSpecName(specialite.specName)}
+        enlargeLink
+        linkProps={{
+          href: `/medicaments/${getSpecSlug(specialite.specId, specialite.specName)}`,
+        }}
+        desc={
+          specialite.isHistorical ||
+          specialite.advancedDetails ||
+          subsNames ||
+          atcNames ||
+          indicationsNames.length > 0 ? (
+            <>
+              {specialite.isHistorical && (
+                <ResultDetail>
+                  Spécialité historique · Anciennement disponible sur le RSP
+                </ResultDetail>
+              )}
+              {specialite.advancedDetails && (
+                <AdvancedDetails className={fr.cx("fr-text--sm")}>
+                  <Badge as="span" small noIcon>
+                    <span>
+                      {specialite.advancedDetails.authorizationStatus ??
+                        "Autorisation non renseignée"}
+                      {specialite.advancedDetails.authorizationDate && (
+                        <>
+                          {" "}
+                          (autorisation du{" "}
+                          <time
+                            dateTime={
+                              specialite.advancedDetails.authorizationDate
+                            }
+                          >
+                            {dateLabel(
+                              specialite.advancedDetails.authorizationDate,
+                            )}
+                          </time>
+                          )
+                        </>
+                      )}
+                    </span>
+                  </Badge>
+                  <Badge as="span" small noIcon severity="info">
+                    {specialite.advancedDetails.commercialisation}
+                  </Badge>
                   <span>
-                    {specialite.advancedDetails.authorizationStatus ??
-                      "Autorisation non renseignée"}
-                    {specialite.advancedDetails.authorizationDate && (
+                    {specialite.advancedDetails.rcpUpdatedAt ? (
                       <>
-                        {" "}
-                        (autorisation du{" "}
+                        RCP mis à jour le{" "}
                         <time
-                          dateTime={
-                            specialite.advancedDetails.authorizationDate
-                          }
+                          dateTime={specialite.advancedDetails.rcpUpdatedAt}
                         >
-                          {dateLabel(
-                            specialite.advancedDetails.authorizationDate,
-                          )}
+                          {dateLabel(specialite.advancedDetails.rcpUpdatedAt)}
                         </time>
-                        )
                       </>
+                    ) : specialite.advancedDetails.hasRcp ? (
+                      "RCP : date non renseignée"
+                    ) : (
+                      "RCP indisponible"
                     )}
                   </span>
-                </Badge>
-                <Badge as="span" small noIcon severity="info">
-                  {specialite.advancedDetails.commercialisation}
-                </Badge>
-                <span>
-                  {specialite.advancedDetails.rcpUpdatedAt ? (
-                    <>
-                      RCP mis à jour le{" "}
-                      <time dateTime={specialite.advancedDetails.rcpUpdatedAt}>
-                        {dateLabel(specialite.advancedDetails.rcpUpdatedAt)}
-                      </time>
-                    </>
-                  ) : specialite.advancedDetails.hasRcp ? (
-                    "RCP : date non renseignée"
-                  ) : (
-                    "RCP indisponible"
+                  {specialite.officialAtcs && (
+                    <span>
+                      <FilterTitle>ATC : </FilterTitle>
+                      {specialite.officialAtcs.length
+                        ? specialite.officialAtcs
+                            .map((atc) => `${atc.label} (${atc.code})`)
+                            .join(" ; ")
+                        : "Non renseignée"}
+                    </span>
                   )}
-                </span>
-                {specialite.officialAtcs && (
-                  <span>
-                    <FilterTitle>ATC : </FilterTitle>
-                    {specialite.officialAtcs.length
-                      ? specialite.officialAtcs
-                          .map((atc) => `${atc.label} (${atc.code})`)
-                          .join(" ; ")
-                      : "Non renseignée"}
-                  </span>
-                )}
-              </AdvancedDetails>
-            )}
-            {subsNames && (
-              <span className={fr.cx("fr-text--sm")}>
-                <br />
-                <FilterTitle>Substance active </FilterTitle>
-                {subsNames}
-              </span>
-            )}
-            {atcNames && (
-              <span className={fr.cx("fr-text--sm")}>
-                <br />
-                <FilterTitle>Classe de médicament </FilterTitle>
-                {atcNames}
-              </span>
-            )}
-            {indicationsNames.length > 0 && (
-              <span className={fr.cx("fr-text--sm")}>
-                <br />
-                <FilterTitle>
-                  Indication{indicationsNames.length > 1 && "s"}{" "}
-                </FilterTitle>
-                {indicationsNames.join(", ")}
-              </span>
-            )}
-          </span>
-          <DataBlockGenericIcons
+                </AdvancedDetails>
+              )}
+              {subsNames && (
+                <ResultDetail>
+                  <FilterTitle>Substance active </FilterTitle>
+                  {subsNames}
+                </ResultDetail>
+              )}
+              {atcNames && (
+                <ResultDetail>
+                  <FilterTitle>Classe de médicament </FilterTitle>
+                  {atcNames}
+                </ResultDetail>
+              )}
+              {indicationsNames.length > 0 && (
+                <ResultDetail>
+                  <FilterTitle>
+                    Indication{indicationsNames.length > 1 && "s"}{" "}
+                  </FilterTitle>
+                  {indicationsNames.join(", ")}
+                </ResultDetail>
+              )}
+            </>
+          ) : undefined
+        }
+        end={
+          <MedicineTags
             specialite={specialite}
             isSurveillanceRenforcee={specialite.isSurveillanceRenforcee}
-            withAlerts
+            isAlertPregnancyPlan={specialite.isAlertPregnancyPlan}
+            isAlertPregnancyMention={specialite.isAlertPregnancyMention}
+            isAlertPediatricContraindication={
+              specialite.isAlertPediatricContraindication
+            }
           />
-        </ResultLink>
-      </DataBlockSpecResultContainer>
+        }
+      />
     )
   );
 }

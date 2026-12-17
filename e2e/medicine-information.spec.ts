@@ -246,3 +246,25 @@ test("FI_047–FI_048: complete SMR and ASMR histories are displayed", async ({
   });
   await expect(asmrTable.getByRole("row")).toHaveCount(4);
 });
+
+test("glossary definitions close on navigation, Back and Forward", async ({
+  page,
+}) => {
+  await page.goto("/medicaments/doliprane-1000-mg-comprime-60234100");
+  const term = page.locator('main [aria-haspopup="dialog"]:visible').first();
+  const dialog = page.locator("#GlossaryDefinition");
+  await expect(dialog).toHaveAttribute("data-fr-js-modal", "true");
+  const openDefinition = async () => {
+    await term.click();
+    await expect(dialog).toBeVisible();
+  };
+  await openDefinition();
+  await page.evaluate(() => window.history.pushState(null, "", "#notice"));
+  await expect(dialog).toBeHidden();
+  await openDefinition();
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  await openDefinition();
+  await page.goForward();
+  await expect(dialog).toBeHidden();
+});
