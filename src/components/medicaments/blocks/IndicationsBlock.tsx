@@ -168,7 +168,6 @@ function IndicationsBlock({
                 linkProps={{
                   href: `/indications/${getIndicationSlug(indication.idIndication, indication.nomIndication)}`,
                   className: cx("fr-tag--custom-alt-blue"),
-                  target: "_blank",
                 }}
               >
                 {indication.nomIndication}

@@ -25,7 +25,6 @@ function SubstanceTag({ composants, fromMedicament }: SubstanceTagProps) {
       linkProps={{
         href: `/substances/${getSubstanceSlug(substances)}`,
         className: cx("fr-tag--custom-alt-substance"),
-        target: "_blank",
         onClick: () => onTrackEvent(),
       }}
     >

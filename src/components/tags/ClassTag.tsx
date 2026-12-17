@@ -23,7 +23,6 @@ function ClassTag({ atc2, fromMedicament }: ClassTagProps) {
       linkProps={{
         href: `/atc/${getAtcSlug(atc2.code, atc2.label)}`,
         className: cx("fr-tag--custom-alt-class"),
-        target: "_blank",
         onClick: () => onTrackEvent(),
       }}
     >

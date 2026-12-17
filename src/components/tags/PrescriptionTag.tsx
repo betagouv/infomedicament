@@ -13,9 +13,10 @@ function PrescriptionTag({ hideIcon }: PrescriptionTagProps) {
   return (
     <Tag
       iconId={!hideIcon ? "fr-icon-file-text-fill" : undefined}
-      nativeButtonProps={{
-        className: cx("fr-tag--custom-alt-blue"),
-      }}
+      // Without nativeButtonProps nor linkProps, the tag is a <span>: not clickable,
+      // so no hover nor pointer
+      as="span"
+      className={cx("fr-tag--custom-alt-blue")}
     >
       Sur ordonnance
     </Tag>

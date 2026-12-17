@@ -23,6 +23,7 @@ function StockTag({ statusId }: StockTagProps) {
                 : "var(--yellow-tournesol-925-125)",
         color: statusId === StockStatusID.RUPTURE ? "#ffffff" : undefined,
       }}
+      as="span"
     >
       {statusId === StockStatusID.RUPTURE && <>Rupture de stock</>}
       {statusId === StockStatusID.TENSION && <>Tension d'approvisionnement</>}

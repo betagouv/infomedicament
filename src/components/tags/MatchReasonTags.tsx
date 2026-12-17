@@ -30,8 +30,9 @@ export default function MatchReasonTags({
         <Tag
           key={i}
           small
-          nativeButtonProps={{ className: cx(config[reason.type].className) }}
-          className={fr.cx("fr-mr-1v")}
+          // Not clickable: a span, without hover nor pointer
+          as="span"
+          className={cx(config[reason.type].className, fr.cx("fr-mr-1v"))}
         >
           {config[reason.type].prefix}
           {reason.label}
