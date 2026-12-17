@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { HTMLAttributes } from "react";
 import { fr } from "@codegouvfr/react-dsfr";
+import Card from "@codegouvfr/react-dsfr/Card";
 import { formatSpecName } from "@/displayUtils";
 import styled from "styled-components";
 import { AdvancedATC, AdvancedATCClass, DataTypeEnum } from "@/types/DataTypes";
@@ -11,34 +11,21 @@ import { getGenericSlug } from "@/utils/generics";
 import { getAtcSlug } from "@/utils/atc";
 import { getSubstanceSlug } from "@/utils/substances";
 
-const Container = styled.div`
-  border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
+// The DSFR stretches the cards of a grid row to its height (.fr-grid-row .fr-card):
+// here the cards are stacked in a column, so they keep their own height
+const ListCard = styled(Card)`
+  height: auto !important;
+`;
 
-  .result-link {
-    display: block;
-    background-image: none;
-  }
-  .result-link:hover {
-    background-color: var(--background-alt-grey);
-    border-radius: 8px;
-  }
-`;
-const Title = styled.span`
-  color: var(--grey-200-850);
-`;
-const Details = styled.span`
-  color: var(--text-mention-grey);
-  font-style: italic;
-`;
-const ClassTitle = styled.span`
-  font-weight: normal !important;
-  color: var(--grey-200-850);
+const ParentClassTitle = styled.span`
+  font-weight: normal;
 `;
 
 interface DataBlockGenericProps extends HTMLAttributes<HTMLDivElement> {
   type: DataTypeEnum;
   item: ResumeSubstance | ResumeIndication | AdvancedATCClass | ResumeGeneric;
+  /** Level of the card titles, under the title of the list */
+  titleAs?: "h2" | "h3";
 }
 
 function getDisplayData(
@@ -98,51 +85,47 @@ function getDisplayData(
   return { link: "#", name: "Autre", details: "", subClasses: [] };
 }
 
-function DataBlockGeneric({ type, item }: DataBlockGenericProps) {
-  const {
-    link: currentLink,
-    name: currentFormatSpecName,
-    details: currentDetails,
-    subClasses: currentSubClasses,
-  } = getDisplayData(type, item);
+function DataBlockGeneric({
+  type,
+  item,
+  titleAs = "h3",
+}: DataBlockGenericProps) {
+  const { link, name, details, subClasses } = getDisplayData(type, item);
 
   return (
     <>
-      <Container className={fr.cx("fr-mb-1w")}>
-        <Link
-          href={currentLink}
-          className={["result-link", fr.cx("fr-p-1w")].join(" ")}
-        >
-          <Title className={fr.cx("fr-text--md", "fr-mr-2w")}>
-            {currentFormatSpecName}
-          </Title>
-          {currentDetails && (
-            <Details className={fr.cx("fr-text--sm")}>{currentDetails}</Details>
-          )}
-        </Link>
-      </Container>
+      <ListCard
+        className={fr.cx("fr-mb-2w")}
+        title={name}
+        titleAs={titleAs}
+        linkProps={{ href: link }}
+        enlargeLink
+        endDetail={details || undefined}
+        size="small"
+      />
       {type === DataTypeEnum.ATCCLASS &&
-        currentSubClasses.length > 0 &&
-        currentSubClasses.map((subclass: AdvancedATC, index) => (
-          <Container className={fr.cx("fr-mb-1w")} key={index}>
-            <Link
-              href={`/atc/${getAtcSlug(subclass.code, subclass.label)}`}
-              className={["result-link", fr.cx("fr-p-1w")].join(" ")}
-            >
-              <ClassTitle className={fr.cx("fr-text--md")}>
-                {currentFormatSpecName}
-                {" > "}
-              </ClassTitle>
-              <Title className={fr.cx("fr-text--md", "fr-mr-2w")}>
+        subClasses.map((subclass: AdvancedATC) => (
+          <ListCard
+            key={subclass.code}
+            className={fr.cx("fr-mb-2w")}
+            title={
+              <>
+                <ParentClassTitle>{name} › </ParentClassTitle>
                 {formatSpecName(subclass.label)}
-              </Title>
-              {subclass.children && (
-                <Details className={fr.cx("fr-text--sm")}>
-                  {`${subclass.nbSubstances} ${subclass.nbSubstances > 1 ? "substances actives" : "substance active"}`}
-                </Details>
-              )}
-            </Link>
-          </Container>
+              </>
+            }
+            titleAs={titleAs}
+            linkProps={{
+              href: `/atc/${getAtcSlug(subclass.code, subclass.label)}`,
+            }}
+            enlargeLink
+            endDetail={
+              subclass.children
+                ? `${subclass.nbSubstances} ${subclass.nbSubstances > 1 ? "substances actives" : "substance active"}`
+                : undefined
+            }
+            size="small"
+          />
         ))}
     </>
   );

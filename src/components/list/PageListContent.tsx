@@ -73,6 +73,7 @@ function PageListContent({
           currentPage={currentPage}
           isGeneric={isGeneric || false}
           withoutPagination={withoutPagination}
+          itemTitleAs="h2"
         />
       </div>
       {!withoutPagination && (
