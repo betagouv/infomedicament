@@ -43,6 +43,8 @@ interface DataListProps extends HTMLAttributes<HTMLDivElement> {
   currentPage: number;
   isGeneric?: boolean;
   withoutPagination?: boolean;
+  /** Level of the item titles, under the title of the list */
+  itemTitleAs?: "h2" | "h3";
 }
 
 function DataList({
@@ -52,6 +54,7 @@ function DataList({
   currentPage,
   isGeneric,
   withoutPagination,
+  itemTitleAs,
 }: DataListProps) {
   const dataListForPage = withoutPagination
     ? dataList
@@ -68,6 +71,7 @@ function DataList({
             <DataBlockGeneric
               key={index}
               type={type}
+              titleAs={itemTitleAs}
               item={
                 data as
                   | ResumeSubstance
