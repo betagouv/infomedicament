@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { interactionSelectionKey } from "@/utils/interactionSelection";
 import { fr } from "@codegouvfr/react-dsfr";
 import styled from "styled-components";
+import posthog from "posthog-js";
 import Button from "@codegouvfr/react-dsfr/Button";
 import Alert from "@codegouvfr/react-dsfr/Alert";
 import Accordion from "@codegouvfr/react-dsfr/Accordion";
@@ -207,7 +208,13 @@ export default function InteractionsBlock(props: Props) {
   }
 
   function handleVerifier() {
-    if (slot1 && slot2) navigate({ slot1, slot2, results }, true);
+    if (slot1 && slot2) {
+      posthog.capture("interactions_check_requested", {
+        substance_1: slot1.label,
+        substance_2: slot2.label,
+      });
+      navigate({ slot1, slot2, results }, true);
+    }
   }
 
   function handleClear() {

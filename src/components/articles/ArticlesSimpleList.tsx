@@ -5,6 +5,7 @@ import { Article, ArticleTrackingFromType } from "@/types/ArticlesTypes";
 import { fr } from "@codegouvfr/react-dsfr";
 import Link from "next/link";
 import { trackEvent } from "@/services/tracking";
+import posthog from "posthog-js";
 
 interface ArticlesSimpleListProps extends HTMLAttributes<HTMLDivElement> {
   listRole?: string;
@@ -43,7 +44,13 @@ function ArticlesSimpleList({
                 "fr-link--icon-left",
                 "fr-icon-arrow-right-line",
               )}
-              onClick={() => trackEvent("Article", trackingFrom)}
+              onClick={() => {
+                trackEvent("Article", trackingFrom);
+                posthog.capture("article_clicked", {
+                  article_slug: slug,
+                  tracking_from: trackingFrom,
+                });
+              }}
             >
               {title}
             </Link>

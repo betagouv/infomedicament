@@ -5,6 +5,7 @@ import { fr } from "@codegouvfr/react-dsfr";
 import { HTMLAttributes, useState } from "react";
 import styled from "styled-components";
 import { trackEvent } from "@/services/tracking";
+import posthog from "posthog-js";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 const ToggleSwitchContainer = styled.div`
@@ -46,7 +47,10 @@ function SwitchNoticeAdvancedBlock({
 
   const onSwitchAdvanced = (enabled: boolean) => {
     setIsAdvanced(enabled);
-    if (enabled) trackEvent("Page médicament", "Version avancée");
+    if (enabled) {
+      trackEvent("Page médicament", "Version avancée");
+      posthog.capture("advanced_notice_enabled");
+    }
     onGoToAdvanced(enabled);
   };
 

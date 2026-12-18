@@ -1,4 +1,5 @@
 import { trackEvent } from "@/services/tracking";
+import posthog from "posthog-js";
 
 // Standalone stylesheet for the printed document: the page's DSFR and
 // styled-components styles are not available inside the print iframe.
@@ -111,6 +112,7 @@ export function printElement(
   if (!target) return false;
 
   trackEvent("Impression", trackingLabel);
+  posthog.capture("content_printed", { print_target: trackingLabel });
 
   // Printing from a hidden iframe keeps only the document (no header,
   // menus or side blocks) and lets the browser wait for the images.

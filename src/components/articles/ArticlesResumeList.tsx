@@ -10,6 +10,7 @@ import {
 } from "@/types/ArticlesTypes";
 import Link from "next/link";
 import { trackEvent } from "@/services/tracking";
+import posthog from "posthog-js";
 
 const ArticlesListContainer = styled.div`
   @media (max-width: 48em) {
@@ -64,7 +65,13 @@ function ArticlesResumeList({
                   className={fr.cx("fr-text--sm", "fr-link")}
                   href={`/articles/${article.slug}`}
                   target="_blank"
-                  onClick={() => trackEvent("Article", trackingFrom)}
+                  onClick={() => {
+                    trackEvent("Article", trackingFrom);
+                    posthog.capture("article_clicked", {
+                      article_slug: article.slug,
+                      tracking_from: trackingFrom,
+                    });
+                  }}
                 >
                   {article.title}
                 </Link>
