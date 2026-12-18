@@ -6,6 +6,12 @@ import {
 
 vi.mock("server-only", () => ({}));
 
+const mockGetPathologies = vi.fn();
+vi.mock("@/db/utils/indications", () => ({
+  getPathologiesFromIndications: (...args: any[]) =>
+    mockGetPathologies(...args),
+}));
+
 const mockExecute = vi.fn();
 vi.mock("@/db/", () => ({
   default: {
@@ -70,6 +76,9 @@ describe("getArticlesFromSearchResults", () => {
       },
     ]);
 
+    // Indications 7 and 8 have the pathology 123
+    mockGetPathologies.mockResolvedValue([123]);
+
     const articles = await getArticlesFromSearchResults([
       {
         specId: "111",
@@ -77,16 +86,24 @@ describe("getArticlesFromSearchResults", () => {
         composants: "",
         matchReasons: [],
         subsIds: ["666", "999"],
-        codePathos: [123, 124],
+        indicationsIds: [7, 8],
         atc2Code: "N05",
+      } as any,
+      {
+        specId: "222",
+        groupName: "TEST 2",
+        composants: "",
+        matchReasons: [],
+        subsIds: [],
+        indicationsIds: [8],
       } as any,
     ]);
 
-    expect(articles).toHaveLength(3);
-    //For now "Match Pathologie" is not available
+    expect(mockGetPathologies).toHaveBeenCalledWith([7, 8]);
     expect(articles.map((a) => a.title)).toEqual([
       "Match CIS",
       "Match ATC",
+      "Match Pathologie",
       "Match Substance",
     ]);
   });

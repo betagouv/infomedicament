@@ -2,6 +2,7 @@ import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
 import { getSearchResults, getSynonymSuggestion } from "@/db/utils";
 import AdvancedSearchResults from "@/components/search/AdvancedSearchResults";
 import { getCachedAdvancedSearchPage } from "@/db/utils/advancedSearch";
+import { getArticlesFromSearchResults } from "@/db/utils/articles";
 import SearchPage, {
   SearchResultsContent,
 } from "@/components/search/SearchPage";
@@ -154,6 +155,8 @@ async function Results({
           : Promise.resolve([]),
       ])
     : [[], []];
+  const articles =
+    results.length > 0 ? await getArticlesFromSearchResults(results) : [];
 
   return (
     <>
@@ -162,6 +165,7 @@ async function Results({
         search={search ? search : undefined}
         searchResults={hasSearchRequest ? results : undefined}
         synonymTerms={synonymTerms}
+        articlesList={articles}
       />
     </>
   );

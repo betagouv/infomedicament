@@ -28,7 +28,6 @@ interface SearchPageProps extends HTMLAttributes<HTMLDivElement> {
   articlesList?: ArticleCardResume[];
   advancedCriteria?: AdvancedSearchCriteria;
   searchError?: string;
-  //For now we are not displaying articles but we keep it in the process
 }
 
 function SearchPage({
@@ -92,6 +91,7 @@ export function SearchResultsContent({
   search,
   searchResults,
   synonymTerms,
+  articlesList,
   advancedCriteria,
   searchError,
 }: SearchPageProps) {
@@ -119,6 +119,7 @@ export function SearchResultsContent({
             advanced={Boolean(advancedCriteria)}
             resultsList={searchResults}
             search={advancedCriteria ? undefined : search}
+            articles={articlesList}
           />
         ) : (
           <div className={fr.cx("fr-grid-row", "fr-mt-3w")}>

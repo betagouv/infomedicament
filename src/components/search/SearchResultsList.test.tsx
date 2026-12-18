@@ -33,6 +33,73 @@ function result(index: number): SearchResultItem {
   };
 }
 
+const article = {
+  slug: "article-test",
+  title: "Article test",
+  canonicalUrl: "",
+  description: "Description de l’article",
+  substances: [],
+  specialites: [],
+  pathologies: [],
+  atc: [],
+};
+
+describe("articles block in the search results", () => {
+  const noFilters = {
+    allSubsFilters: [],
+    allAtcFilters: [],
+    allIndicationsFilters: [],
+  };
+
+  it("is displayed after the third result and can be collapsed and expanded", () => {
+    const { container } = render(
+      <SearchResultsPagination
+        resultsList={[1, 2, 3, 4, 5].map(result)}
+        articles={[article]}
+        {...noFilters}
+      />,
+    );
+    const block = screen.getByRole("region", {
+      name: "Articles en lien avec votre recherche",
+    });
+    const links = [...container.querySelectorAll("a")].map((link) =>
+      link.getAttribute("href"),
+    );
+    expect(links.indexOf("/articles/article-test")).toBe(3);
+    expect(block.textContent).toContain("Description de l’article");
+
+    const toggle = screen.getByRole("button", { name: "Vos questions" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.textContent).toBe("Voir les questions fréquentes");
+    expect(screen.queryByRole("link", { name: "Article test" })).toBeNull();
+    fireEvent.click(toggle);
+    expect(screen.getByRole("link", { name: "Article test" })).toBeTruthy();
+  });
+
+  it("is displayed after the last result when there are less than three results", () => {
+    const { container } = render(
+      <SearchResultsPagination
+        resultsList={[result(1)]}
+        articles={[article]}
+        {...noFilters}
+      />,
+    );
+    const links = [...container.querySelectorAll("a")].map((link) =>
+      link.getAttribute("href"),
+    );
+    expect(links.indexOf("/articles/article-test")).toBe(1);
+  });
+
+  it("is not displayed without articles", () => {
+    render(
+      <SearchResultsPagination resultsList={[result(1)]} {...noFilters} />,
+    );
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+});
+
 describe("search result rendering", () => {
   it("includes the count and named results in server HTML before effects run", () => {
     const html = renderToString(

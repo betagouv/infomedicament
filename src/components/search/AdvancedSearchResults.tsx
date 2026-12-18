@@ -9,6 +9,8 @@ import Button from "@codegouvfr/react-dsfr/Button";
 import Alert from "@codegouvfr/react-dsfr/Alert";
 import DataBlockSpecResult from "@/components/data/DataBlockSpecResult";
 import SearchFilterBlock from "./blocks/SearchFilterBlock";
+import SearchFiltersTitle from "./blocks/SearchFiltersTitle";
+import { FiltersTitleContainer } from "./blocks/SearchFiltersContainer";
 import type { AdvancedSearchPage } from "@/db/utils/advancedSearch";
 import {
   ADVANCED_PAGE_SIZE,
@@ -100,27 +102,33 @@ export default function AdvancedSearchResults({
           className={fr.cx("fr-col-12", "fr-col-md-3")}
           aria-label="Filtres des résultats"
         >
-          <h2 className={fr.cx("fr-h6")}>Filtrer les résultats</h2>
+          <FiltersTitleContainer>
+            <div>
+              <SearchFiltersTitle />
+            </div>
+            {filtered && (
+              <div>
+                <button
+                  type="button"
+                  className={fr.cx("fr-link", "fr-text--sm")}
+                  onClick={() =>
+                    navigate({
+                      ...currentOptions,
+                      page: 1,
+                      substances: [],
+                      atcs: [],
+                      indications: [],
+                    })
+                  }
+                >
+                  Effacer tous les filtres
+                </button>
+              </div>
+            )}
+          </FiltersTitleContainer>
           <p className={fr.cx("fr-text--xs")}>
             Filtres appliqués à l’ensemble des résultats et à l’export.
           </p>
-          {filtered && (
-            <Button
-              size="small"
-              priority="tertiary no outline"
-              onClick={() =>
-                navigate({
-                  ...currentOptions,
-                  page: 1,
-                  substances: [],
-                  atcs: [],
-                  indications: [],
-                })
-              }
-            >
-              Effacer les filtres des résultats
-            </Button>
-          )}
           <fieldset
             disabled={pending}
             style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
