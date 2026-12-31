@@ -28,9 +28,11 @@ function HeaderSearchVisibility({
 export default function ClientHeader({
   atcs,
   searchInitial = "",
+  maintenanceMode = false,
 }: {
   atcs: { code: string; label: string }[];
   searchInitial?: string;
+  maintenanceMode?: boolean;
 }) {
   const router = useRouter();
   const [hasSearch, setHasSearch] = useState(false);
@@ -141,7 +143,7 @@ export default function ClientHeader({
           },
         ]}
         renderSearchInput={
-          hasSearch
+          hasSearch && !maintenanceMode
             ? (props) => (
                 <AutocompleteSearchInput
                   name="s"
@@ -153,7 +155,7 @@ export default function ClientHeader({
             : undefined
         }
         onSearchButtonClick={
-          hasSearch
+          hasSearch && !maintenanceMode
             ? (search: string) => router.push(`/rechercher?s=${search}`)
             : undefined
         }

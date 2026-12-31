@@ -6,5 +6,10 @@ export default async function InfoMedicamentHeader() {
 
   const atcs = await getAtcMenuItems();
 
-  return <ClientHeader atcs={atcs} />;
+  return (
+    <ClientHeader
+      atcs={atcs}
+      maintenanceMode={process.env.MAINTENANCE_MODE?.toLowerCase() === "true"}
+    />
+  );
 }

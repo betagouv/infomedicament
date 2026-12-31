@@ -15,6 +15,7 @@ import {
 } from "@/utils/structuredData/website";
 import { getBaseUrl } from "@/utils/baseUrl";
 import { StartDsfrOnHydration } from "@/dsfr-bootstrap";
+import MaintenanceBlock from "@/components/maintenance/MaintenanceBlock";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -53,19 +54,25 @@ export default async function Page() {
               commercialisés ou ayant été commercialisés durant les trois
               dernières années en France.
             </p>
-            {lastUpdated ? (
-              <p className="fr-text--sm">
-                Les données ont été mises à jour le{" "}
-                {new Date(lastUpdated).toLocaleDateString("fr-FR", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                  timeZone: "Europe/Paris",
-                })}
-                .
-              </p>
-            ) : null}
-            <AutocompleteSearch inputName="s" />
+            {process.env.MAINTENANCE_MODE?.toLowerCase() === "true" ? (
+              <MaintenanceBlock />
+            ) : (
+              <>
+                {lastUpdated ? (
+                  <p className="fr-text--sm">
+                    Les données ont été mises à jour le{" "}
+                    {new Date(lastUpdated).toLocaleDateString("fr-FR", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      timeZone: "Europe/Paris",
+                    })}
+                    .
+                  </p>
+                ) : null}
+                <AutocompleteSearch inputName="s" />
+              </>
+            )}
             <p className="fr-text--sm">
               Cherchez un <b>médicament</b>, une <b>substance active</b> (ex :
               paracétamol), une <b>indication</b> (ex : diabète), ou une{" "}
