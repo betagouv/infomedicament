@@ -72,14 +72,12 @@ const SubMenuOpenButton = styled.div<{
     background-color: var(--background-alt-blue-france);
     color: var(--text-title-grey);
     display: block;
-    border-radius: 4px;
   }
   ${(props) =>
     props.$isOpen
       ? css`
           button {
             border: none;
-            border-radius: 0px;
             padding-top: 1rem;
             padding-bottom: 1rem;
             border-bottom: 2px solid var(--border-open-blue-france);

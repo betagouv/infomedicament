@@ -16,7 +16,6 @@ const MultiLineChart = dynamic(
 
 const Container = styled.div`
   border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
   width: 100%;
   padding: 16px;
   margin-bottom: 32px;
