@@ -219,7 +219,7 @@ function AdvancedContent({
           />
         </DetailedNoticeContainer>
         <DetailedNoticeContainer
-          id="rcp-denomiation"
+          id="rcp"
           $visible={currentPart === DetailsNoticePartsEnum.RCP}
         >
           <ContentContainer

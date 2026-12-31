@@ -59,7 +59,6 @@ it("preserves the advanced draft when a text criterion exceeds the limit", async
       searchParams: Promise.resolve({
         advanced: "1",
         specialty: "Doliprane",
-        specialtyMatch: "contains",
         holder,
         documentType: "rcp",
       }),
@@ -69,7 +68,6 @@ it("preserves the advanced draft when a text criterion exceeds the limit", async
   const props = vi.mocked(SearchPage).mock.calls[0][0];
   expect(props.advancedCriteria).toMatchObject({
     specialty: "Doliprane",
-    specialtyMatch: "contains",
     holder,
     documentType: "rcp",
   });

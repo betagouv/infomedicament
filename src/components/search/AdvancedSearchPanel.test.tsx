@@ -58,3 +58,35 @@ it("exposes the specialty field as the keyboard search target", () => {
   expect(input.id).toBe("search");
   expect(screen.getByLabelText("Nom de la spécialité")).toBe(input);
 });
+
+it("offers labeled empty text fields with examples and no matching selectors", () => {
+  const onSearch = vi.fn();
+  render(
+    <AdvancedSearchPanel
+      initialCriteria={initialAdvancedCriteria}
+      onSearch={onSearch}
+    />,
+  );
+  const fields = [
+    ["Nom de la spécialité", "Ex. : Doliprane", "prane"],
+    ["Substance active", "Ex. : paracétamol", "racétamol"],
+    ["Laboratoire / titulaire", "Ex. : Sanofi", "anofi"],
+  ];
+  for (const [label, placeholder, value] of fields) {
+    const input = screen.getByRole("textbox", {
+      name: label,
+    }) as HTMLInputElement;
+    expect(screen.getByLabelText(label)).toBe(input);
+    expect(input.value).toBe("");
+    expect(input.placeholder).toBe(placeholder);
+    fireEvent.change(input, { target: { value } });
+  }
+  expect(screen.queryByRole("combobox", { name: /Correspondance/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Rechercher" }));
+  expect(onSearch).toHaveBeenCalledWith({
+    ...initialAdvancedCriteria,
+    specialty: "prane",
+    substance: "racétamol",
+    holder: "anofi",
+  });
+});

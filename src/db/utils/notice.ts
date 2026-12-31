@@ -10,7 +10,13 @@ export async function getNotice(CIS: string): Promise<NoticeData | undefined> {
 
   const noticeRaw = await db
     .selectFrom("notices")
-    .selectAll()
+    .leftJoin("centralised_document_sources as source", (join) =>
+      join
+        .onRef("source.cis", "=", "notices.codeCIS")
+        .on("source.document_type", "=", "notice"),
+    )
+    .selectAll("notices")
+    .select("source.ema_url as sourcePdfUrl")
     .where("codeCIS", "=", parseInt(CIS))
     .executeTakeFirst();
 
@@ -22,6 +28,7 @@ export async function getNotice(CIS: string): Promise<NoticeData | undefined> {
     dateNotif: formatNoticeDateNotif(noticeRaw.dateNotif),
     isoDateNotif: noticeRaw.dateNotif ?? undefined,
     contentHtml: noticeRaw.content_html ?? "",
+    sourcePdfUrl: noticeRaw.sourcePdfUrl,
   };
 }
 

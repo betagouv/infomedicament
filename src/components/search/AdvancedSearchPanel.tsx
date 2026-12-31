@@ -13,7 +13,6 @@ import {
   hasAdvancedSearchCriteria,
   procedures,
   type AdvancedSearchCriteria as Criteria,
-  type MatchMode,
 } from "@/utils/advancedSearch";
 
 import { getProcedureLibLong } from "@/utils/specialites";
@@ -54,19 +53,6 @@ const CriteriaGrid = styled.div`
     gap: 1.5rem;
   }
 `;
-const TextRow = styled.div`
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  gap: 0.5rem;
-  align-items: end;
-  .fr-select {
-    font-size: 0.875rem;
-  }
-  @media (max-width: 36em) {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-`;
 const DateRow = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -89,57 +75,23 @@ const Actions = styled.div`
 `;
 type TextKey = "specialty" | "substance" | "holder";
 type DateKey = "authorization" | "document";
-const textCriteria: { key: TextKey; label: string }[] = [
-  { key: "specialty", label: "Nom de la spécialité" },
-  { key: "substance", label: "Substance active" },
-  { key: "holder", label: "Laboratoire / titulaire" },
+const textCriteria: { key: TextKey; label: string; placeholder: string }[] = [
+  {
+    key: "specialty",
+    label: "Nom de la spécialité",
+    placeholder: "Ex. : Doliprane",
+  },
+  {
+    key: "substance",
+    label: "Substance active",
+    placeholder: "Ex. : paracétamol",
+  },
+  {
+    key: "holder",
+    label: "Laboratoire / titulaire",
+    placeholder: "Ex. : Sanofi",
+  },
 ];
-function TextCriterion({
-  id,
-  label,
-  value,
-  mode,
-  onChange,
-  onModeChange,
-}: {
-  id?: string;
-  label: string;
-  value: string;
-  mode: MatchMode;
-  onChange: (value: string) => void;
-  onModeChange: (mode: MatchMode) => void;
-}) {
-  return (
-    <div>
-      <p className={fr.cx("fr-mb-1w")}>{label}</p>
-      <TextRow>
-        <Select
-          label={
-            <span className={fr.cx("fr-sr-only")}>
-              Correspondance pour {label.toLowerCase()}
-            </span>
-          }
-          nativeSelectProps={{
-            value: mode,
-            onChange: (event) => onModeChange(event.target.value as MatchMode),
-          }}
-        >
-          <option value="contains">Contenant</option>
-          <option value="startsWith">Commençant par</option>
-        </Select>
-        <Input
-          label={<span className={fr.cx("fr-sr-only")}>{label}</span>}
-          nativeInputProps={{
-            id,
-            value,
-            placeholder: "Indifférent",
-            onChange: (event) => onChange(event.target.value),
-          }}
-        />
-      </TextRow>
-    </div>
-  );
-}
 
 function DateCriterion({
   label,
@@ -254,15 +206,16 @@ export default function AdvancedSearchPanel({
         <CriteriaGrid>
           <fieldset>
             <legend>Identité</legend>
-            {textCriteria.map(({ key, label }) => (
-              <TextCriterion
+            {textCriteria.map(({ key, label, placeholder }) => (
+              <Input
                 key={key}
-                id={key === "specialty" ? "search" : undefined}
                 label={label}
-                value={draft[key]}
-                mode={draft[`${key}Match`]}
-                onChange={(value) => update(key, value)}
-                onModeChange={(value) => update(`${key}Match`, value)}
+                nativeInputProps={{
+                  id: key === "specialty" ? "search" : undefined,
+                  value: draft[key],
+                  placeholder,
+                  onChange: (event) => update(key, event.target.value),
+                }}
               />
             ))}
           </fieldset>

@@ -2,15 +2,11 @@ import type { SpecialiteProcedure } from "@/types/SpecialiteTypes";
 import { authorizationStatusLabels } from "@/types/SpecialiteTypes";
 import { presentationCommercialStatusLabels } from "@/types/PresentationTypes";
 
-export type MatchMode = "contains" | "startsWith";
 export type AdvancedSearchCriteria = {
   procedure: string;
   specialty: string;
   substance: string;
   holder: string;
-  specialtyMatch: MatchMode;
-  substanceMatch: MatchMode;
-  holderMatch: MatchMode;
   authorizationStatus: string;
   marketingStatus: string;
   authorizationFrom: string;
@@ -24,9 +20,6 @@ export const initialAdvancedCriteria: AdvancedSearchCriteria = {
   specialty: "",
   substance: "",
   holder: "",
-  specialtyMatch: "startsWith",
-  substanceMatch: "startsWith",
-  holderMatch: "startsWith",
   authorizationStatus: "",
   marketingStatus: "",
   authorizationFrom: "",
@@ -111,9 +104,7 @@ export function advancedResultParams(
 export function hasAdvancedSearchCriteria(
   criteria: AdvancedSearchCriteria,
 ): boolean {
-  return Object.entries(criteria).some(
-    ([key, value]) => !key.endsWith("Match") && Boolean(value.trim()),
-  );
+  return Object.values(criteria).some((value) => Boolean(value.trim()));
 }
 export const authorizationStatuses = authorizationStatusLabels;
 export const marketingStatuses = Object.values(
@@ -121,7 +112,6 @@ export const marketingStatuses = Object.values(
 );
 
 // Restore editable form values even when the URL fails search validation.
-// Invalid matching modes fall back to a supported select option.
 export function getAdvancedSearchDraft(
   params: URLSearchParams,
 ): AdvancedSearchCriteria | undefined {
@@ -134,8 +124,6 @@ export function getAdvancedSearchDraft(
   for (const key of keys) {
     const value = params.get(key);
     if (value === null) continue;
-    if (key.endsWith("Match") && value !== "contains" && value !== "startsWith")
-      continue;
     Object.assign(criteria, { [key]: value });
   }
   return criteria;
@@ -159,8 +147,6 @@ export function parseAdvancedSearch(
     if (value === undefined) continue;
     if (value.length > 200)
       throw new Error("Chaque critère est limité à 200 caractères.");
-    if (key.endsWith("Match") && value !== "contains" && value !== "startsWith")
-      throw new Error("Mode de correspondance invalide.");
     Object.assign(criteria, { [key]: value });
   }
   if (

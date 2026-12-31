@@ -54,7 +54,6 @@ describe("advanced search on the complete catalogue", () => {
             {
               ...initialAdvancedCriteria,
               specialty: "ZZADVTEST",
-              specialtyMatch: "startsWith",
               ...criteria,
             },
             trx,
@@ -109,13 +108,10 @@ describe("advanced search on the complete catalogue", () => {
             await find({
               substance: "paracetamol",
               holder: "exemple",
-              holderMatch: "contains",
             })
           ).map((s) => s.specId),
         ).toEqual(["99999111", "99999112"]);
-        expect(
-          await find({ substance: "racetamol", substanceMatch: "startsWith" }),
-        ).toHaveLength(0);
+        expect(await find({ substance: "racetamol" })).toHaveLength(2);
         expect(
           (await find({ marketingStatus: "Commercialisée" })).map(
             (s) => s.specId,

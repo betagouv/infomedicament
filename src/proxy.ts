@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCanonicalMedicineSlug } from "@/db/utils/canonicalMedicineSlug";
+import { getNumericIdFromSlug } from "@/utils/slug";
 import { logger } from "@/lib/logger";
 import { isRateLimited } from "@/utils/rate-limit";
 
@@ -21,6 +23,42 @@ const APPLICATION_ENDPOINT_PATTERNS = [
   /^\/rechercher\/(?:autocomplete|results|advanced\/(?:results|export))\/?$/,
   /^\/statistiques\/matomo\/(?:actions|visits)\/?$/,
 ];
+
+function maintenanceApiResponse(req: NextRequest) {
+  const id = requestId(req);
+  const html = `<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Info Médicament - Maintenance</title>
+    <style>
+      body { margin: 0; font-family: Marianne, Arial, sans-serif; color: #161616; background: #fff; }
+      main { max-width: 48rem; margin: 10vh auto; padding: 2rem; }
+      .logo { width: 12rem; height: auto; margin-bottom: 3rem; }
+      h1 { font-size: 2.5rem; line-height: 1.25; }
+      p { font-size: 1.25rem; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="logo" src="/img/logo.svg" alt="Info Médicament">
+      <h1>Le site est actuellement en maintenance</h1>
+      <p>Nous effectuons des opérations nécessaires au bon fonctionnement du service. Merci de réessayer dans quelques instants.</p>
+    </main>
+  </body>
+</html>`;
+
+  return new NextResponse(html, {
+    status: 503,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Retry-After": "3600",
+      "x-request-id": id,
+    },
+  });
+}
 
 function rateLimitConfig() {
   const configuredLimit = Number(process.env.RATE_LIMIT);
@@ -126,7 +164,7 @@ function applyRateLimit(
   return response;
 }
 
-export function proxy(req: NextRequest) {
+function applyRequestPolicy(req: NextRequest) {
   const url = req.nextUrl;
   const id = requestId(req);
 
@@ -160,4 +198,66 @@ export function proxy(req: NextRequest) {
   }
 
   return applyRateLimit(req, id, `${ip}:page`, rateLimit.limit);
+}
+
+export async function proxy(req: NextRequest) {
+  if (process.env.MAINTENANCE_MODE?.toLowerCase() === "true") {
+    if (isStaticRequest(req)) return nextResponse(req, requestId(req));
+
+    if (isApplicationEndpoint(req.nextUrl.pathname)) {
+      return maintenanceApiResponse(req);
+    }
+
+    if (req.nextUrl.pathname !== "/maintenance") {
+      const id = requestId(req);
+      const destination = req.nextUrl.clone();
+      destination.pathname = "/maintenance";
+      const response = new NextResponse(null, {
+        status: 503,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": "3600",
+          "x-request-id": id,
+          "x-middleware-rewrite": destination.toString(),
+        },
+      });
+      return response;
+    }
+  }
+
+  const response = applyRequestPolicy(req);
+  if (response.status !== 200 || !["GET", "HEAD"].includes(req.method)) {
+    return response;
+  }
+
+  // Single-character routes are alphabet lists. Only the medicine page and its
+  // detailed view need canonicalization; notice-search is an application API.
+  const match = /^\/medicaments\/([^/]{2,})(\/details)?$/.exec(
+    req.nextUrl.pathname,
+  );
+  if (!match) return response;
+
+  let CIS: number | undefined;
+  try {
+    CIS = getNumericIdFromSlug(match[1]);
+  } catch {
+    // Malformed percent encoding should be handled by the route as before.
+    return response;
+  }
+  if (!CIS) return response;
+
+  const canonicalSlug = await getCanonicalMedicineSlug(CIS);
+  if (!canonicalSlug) return response;
+
+  const pathname = `/medicaments/${canonicalSlug}${match[2] ?? ""}`;
+  if (req.nextUrl.pathname === pathname) return response;
+
+  const destination = req.nextUrl.clone();
+  destination.pathname = pathname;
+  const redirect = NextResponse.redirect(destination, 308);
+  for (const header of ["x-request-id", "X-RateLimit-Remaining"]) {
+    const value = response.headers.get(header);
+    if (value !== null) redirect.headers.set(header, value);
+  }
+  return redirect;
 }

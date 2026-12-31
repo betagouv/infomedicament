@@ -8,7 +8,13 @@ export async function getRCP(CIS: string): Promise<RcpData | undefined> {
 
   const rcpRaw = await db
     .selectFrom("rcp")
-    .selectAll()
+    .leftJoin("centralised_document_sources as source", (join) =>
+      join
+        .onRef("source.cis", "=", "rcp.codeCIS")
+        .on("source.document_type", "=", "rcp"),
+    )
+    .selectAll("rcp")
+    .select("source.ema_url as sourcePdfUrl")
     .where("codeCIS", "=", parseInt(CIS))
     .executeTakeFirst();
 
@@ -19,6 +25,7 @@ export async function getRCP(CIS: string): Promise<RcpData | undefined> {
     title: rcpRaw.title,
     dateNotif: rcpRaw.dateNotif,
     contentHtml: rcpRaw.content_html ?? "",
+    sourcePdfUrl: rcpRaw.sourcePdfUrl,
   };
 
   return rcp;
