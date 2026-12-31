@@ -18,8 +18,8 @@ export default function MaintenancePage() {
               title="Le site est actuellement en maintenance"
               className={fr.cx("fr-mt-2w")}
             >
-              Nous effectuons des opérations nécessaires au bon fonctionnement du
-              site.
+              Nous effectuons des opérations nécessaires au bon fonctionnement
+              du site.
               <br />
               Notre service sera très bientôt de retour.
             </CallOut>
