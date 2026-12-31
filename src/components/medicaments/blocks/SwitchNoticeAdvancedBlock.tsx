@@ -10,7 +10,6 @@ import { useIsHydrated } from "@/hooks/useIsHydrated";
 const ToggleSwitchContainer = styled.div`
   background-color: var(--background-contrast-info);
   border: 1px solid var(--border-open-blue-france);
-  border-radius: 8px;
   & .medicament-toggle-switch .fr-toggle__label {
     font-size: 1rem;
     font-weight: bold;

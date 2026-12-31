@@ -13,7 +13,6 @@ const Container = styled.div<{
     css`
       background-color: var(--background-default-grey);
       border: 1px solid var(--border-open-blue-france);
-      border-radius: 8px;
     `}
   ${({ $mobileOverflowX }) =>
     $mobileOverflowX &&

@@ -20,7 +20,6 @@ const ArticlesListContainer = styled.div`
 
 const ArticleBlockContainer = styled.div<{ $isDark: boolean }>`
   border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
   padding: 0.5rem;
   margin-bottom: 1rem;
   ${(props) => css`

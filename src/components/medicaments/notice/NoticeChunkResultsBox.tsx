@@ -20,7 +20,6 @@ import {
 
 const Container = styled.div`
   border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
   background-color: var(--background-alt-blue-france);
   filter: drop-shadow(var(--raised-shadow));
 `;
@@ -48,7 +47,6 @@ const LoadingSpinner = styled.span`
   flex-shrink: 0;
   border: 2px solid var(--border-default-grey);
   border-top-color: var(--text-action-high-blue-france);
-  border-radius: 50%;
   animation: ${spin} 0.8s linear infinite;
 
   @media (prefers-reduced-motion: reduce) {

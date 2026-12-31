@@ -14,7 +14,6 @@ const Line = styled.span`
   flex-shrink: 0;
   width: 100%;
   height: 1rem;
-  border-radius: 0.25rem;
   background: var(--background-contrast-grey, #eee);
 
   &::after {

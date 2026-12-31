@@ -27,7 +27,6 @@ const PlusSign = styled.span`
   font-size: 1.5rem;
   font-weight: bold;
   flex-shrink: 0;
-  color: var(--text-action-high-blue-france);
   @media (max-width: 48em) {
     text-align: center;
   }
@@ -54,7 +53,6 @@ const ResultHeader = styled.div`
 const NiveauBadge = styled.span<{ $color: string; $textColor: string }>`
   display: inline-block;
   padding: ${fr.spacing("1v")} ${fr.spacing("2w")};
-  border-radius: 2rem;
   background-color: ${(p) => p.$color};
   color: ${(p) => p.$textColor};
   font-weight: bold;
@@ -65,7 +63,6 @@ const ResultBlock = styled.div`
   margin-top: ${fr.spacing("3w")};
   padding: ${fr.spacing("2w")};
   border: 1px solid var(--border-default-grey);
-  border-radius: 8px;
 `;
 
 const SectionTitle = styled.p`
@@ -130,7 +127,6 @@ const LegendDot = styled.span<{ $color: string }>`
   display: inline-block;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
   background-color: ${(p) => p.$color};
   margin-right: ${fr.spacing("1w")};
   margin-top: 3px;

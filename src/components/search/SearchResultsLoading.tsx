@@ -119,7 +119,7 @@ export default function SearchResultsLoading({ search }: { search?: string }) {
       <ResultsLayout>
         <LoadingFilters aria-hidden="true">
           <FilterTitle>
-            <span className="fr-icon--custom-filters" /> Filtres
+            Filtres
           </FilterTitle>
           {["Substance active", "Classe de médicament", "Indication"].map(
             (label) => (
@@ -137,7 +137,7 @@ export default function SearchResultsLoading({ search }: { search?: string }) {
         </LoadingFilters>
         <ResultsColumn>
           <MobileFilters aria-hidden="true">
-            <span className="fr-icon--custom-filters" /> Filtres
+            Filtres
           </MobileFilters>
           <LoadingSort aria-hidden="true">
             Trier par <SkeletonLine width="13rem" height="0.875rem" />

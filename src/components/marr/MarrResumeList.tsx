@@ -21,7 +21,6 @@ const MarrContainer = styled.div`
 
 const MarrBlockContainer = styled.div<{ $isDark: boolean; $inLine?: boolean }>`
   border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1rem;
   ${(props) =>

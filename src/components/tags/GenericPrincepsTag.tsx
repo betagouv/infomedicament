@@ -95,7 +95,6 @@ function GenericPrincepsTag({
       iconId={!hideIcon ? "fr-icon-capsule-fill" : undefined}
       linkProps={{
         href: genericHref,
-        target: "_blank",
         className: cx("fr-tag--custom-alt-blue"),
         onClick: () => onTrackEvent(),
       }}

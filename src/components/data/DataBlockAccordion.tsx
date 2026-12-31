@@ -22,12 +22,10 @@ const GreyContainer = styled.div<{ $isDetailsVisible?: boolean }>`
     css`
       border-bottom: var(--border-open-blue-france) 1px solid;
       background-color: var(--background-alt-grey);
-      border-radius: 8px 8px 0 0;
     `}
 `;
 const Container = styled.div`
   border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
 `;
 const DetailsContainer = styled.div`
   display: flex;

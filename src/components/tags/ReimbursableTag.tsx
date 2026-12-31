@@ -14,9 +14,10 @@ function ReimbursableTag({ hideIcon, className }: ReimbursableTagProps) {
   return (
     <Tag
       iconId={!hideIcon ? "fr-icon-money-euro-circle-fill" : undefined}
-      nativeButtonProps={{
-        className: [cx("fr-tag--custom-alt-blue"), className].join(" "),
-      }}
+      // Without nativeButtonProps nor linkProps, the tag is not clickable:
+      // no hover nor pointer
+      as="span"
+      className={cx("fr-tag--custom-alt-blue", className)}
     >
       Remboursable
     </Tag>

@@ -16,7 +16,6 @@ import { DetailedSpecialite } from "@/types/SpecialiteTypes";
 
 const DocBonUsage = styled.div`
   border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
   padding: 0.5rem;
   div {
     display: flex;

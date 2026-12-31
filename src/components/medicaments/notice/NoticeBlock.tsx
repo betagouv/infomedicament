@@ -15,12 +15,10 @@ import DocumentSourceBlock from "../blocks/DocumentSourceBlock";
 const NoticeBlockContainer = styled.div`
   .notice-highlight {
     background-color: var(--green-tilleul-verveine-950-100);
-    border-radius: 2px;
   }
   .notice-highlight-quote {
     background-color: var(--yellow-tournesol-950-100);
     color: inherit;
-    border-radius: 2px;
   }
 
   :root[data-fr-theme="dark"] & {

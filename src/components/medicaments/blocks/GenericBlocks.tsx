@@ -100,7 +100,6 @@ export const RcpNoticeHtmlContainer = styled.div.attrs({
   }
 
   &.document-html--definitions [data-definition]:focus-visible {
-    border-radius: 2px;
     outline: 2px solid var(--border-action-high-blue-france);
     outline-offset: 2px;
   }

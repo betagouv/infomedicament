@@ -10,7 +10,6 @@ import { getSpecSlug } from "@/utils/specialites";
 
 const Container = styled.div`
   border: var(--border-open-blue-france) 1px solid;
-  border-radius: 8px;
 
   .result-link {
     display: block;
@@ -18,7 +17,6 @@ const Container = styled.div`
   }
   .result-link:hover {
     background-color: var(--background-alt-grey);
-    border-radius: 8px;
   }
 `;
 const GenericMain = styled.div`

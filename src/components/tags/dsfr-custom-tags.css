@@ -9,7 +9,8 @@
 }
 
 a.fr-tag--custom-alt-blue,
-button.fr-tag--custom-alt-blue {
+button.fr-tag--custom-alt-blue,
+span.fr-tag--custom-alt-blue {
   color: var(--text-default-grey);
   background-color: var(--blue-ecume-950-100);
   --hover: var(--blue-ecume-950-100-hover);
