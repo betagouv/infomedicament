@@ -297,6 +297,67 @@ describe("proxy rate limiting configuration", () => {
   });
 });
 
+describe("maintenance mode", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("returns a 503 maintenance page for application requests", async () => {
+    vi.stubEnv("MAINTENANCE_MODE", "true");
+
+    const response = await proxy(new NextRequest("http://localhost/api/data"));
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Retry-After")).toBe("3600");
+    expect(await response.text()).toContain("maintenance");
+  });
+
+  it("rewrites other pages to the maintenance layout", async () => {
+    vi.stubEnv("MAINTENANCE_MODE", "true");
+
+    const response = await proxy(
+      new NextRequest("http://localhost/medicaments/60234100"),
+    );
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      "http://localhost/maintenance",
+    );
+  });
+
+  it("rewrites the homepage to the maintenance layout", async () => {
+    vi.stubEnv("MAINTENANCE_MODE", "true");
+
+    const response = await proxy(new NextRequest("http://localhost/"));
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      "http://localhost/maintenance",
+    );
+  });
+
+  it("allows static assets while maintenance mode is enabled", async () => {
+    vi.stubEnv("MAINTENANCE_MODE", "true");
+
+    const response = await proxy(
+      new NextRequest("http://localhost/_next/static/app.js"),
+    );
+
+    expect(response.status).toBe(200);
+  });
+
+  it("allows normal requests when maintenance mode is disabled", async () => {
+    vi.stubEnv("MAINTENANCE_MODE", "false");
+
+    const response = await proxy(
+      new NextRequest("http://localhost/medicaments/60234100"),
+    );
+
+    expect(response.status).not.toBe(503);
+  });
+});
+
 describe("canonical medicine redirects", () => {
   const canonical = "/medicaments/doliprane-1000-mg-comprime-60234100";
 
